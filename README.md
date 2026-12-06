@@ -65,7 +65,9 @@ Handyfotos werden automatisch aufgerichtet.
 
 **Bearbeiten – Seiten:** Zusammenfügen, Trennen, Entfernen, Drehen.
 
-**Markdown:** Editor mit Formatierungsleiste, Vorschau und automatisch gespeichertem Entwurf.
+**Markdown:** Editor mit Formatierungsleiste und Vorschau. Jeder Text wird bei jeder Eingabe auf dem Gerät gespeichert
+(localStorage und IndexedDB) und übersteht Schließen, Neustart und App-Updates. „Neuer Entwurf“ und „Datei öffnen“
+legen einen weiteren Entwurf an, statt zu überschreiben; unter „Entwürfe“ lassen sich alle öffnen oder löschen.
 - Markdown → PDF (anklickbare Links, Lesezeichen, Seitenzahlen, Helvetica oder Times), Word (.docx mit
   Formatvorlagen, echten Listen und Tabellen), Webseite (.html, mit Dunkelmodus) oder .md.
 - PDF, Word und HTML → Markdown: Überschriften, Absätze, Listen und Tabellen werden erkannt, gescannte
@@ -75,12 +77,16 @@ Handyfotos werden automatisch aufgerichtet.
   Schriftzeichen erscheinen als „?“ (Word/HTML übernehmen alles); Bilder werden als Platzhalter gesetzt.
 
 **Scannen:** Fotos aufnehmen oder aus der Galerie wählen, Reihenfolge festlegen, optional optimieren,
-A4 mit einstellbarem weißem Rand oder Vollbild wählen, als durchsuchbare PDF speichern.
+A4 mit einstellbarem weißem Rand oder Vollbild wählen, als durchsuchbare PDF speichern. Die Seiten der
+Warteschlange bleiben auf dem Gerät gespeichert, bis sie geleert wird – auch nach einem Neustart.
 
 **Einstellungen (Zahnrad oben rechts):** Erscheinungsbild (automatisch wie das Gerät, hell oder dunkel),
 Schriftgröße (wie auf dem Gerät oder in vier Stufen), Startbereich beim Öffnen, Standardwerte (Fotos A4/Vollbild
 und Randbreite, Dateien zusammenfügen, Texterkennung beim Scannen, Schrift und Seitenzahlen für Markdown-PDFs),
 Markdown-Entwurf löschen und alles zurücksetzen. Gespeichert wird nur auf dem Gerät.
+
+**Bedienung:** Am oberen und unteren Rand federt der Inhalt kurz nach, statt weit über den Rand gezogen zu werden
+(eigene Federung, das Gummiband des Browsers ist abgeschaltet). Bei „Bewegung reduzieren“ entfällt die Federung.
 
 **Info & Rechtliches** (Links unten auf jeder Seite und in den Einstellungen): Version, Offline-Status,
 App installieren, nach Updates suchen, Impressum, Datenschutzerklärung, Hilfe und Open-Source-Lizenzen.

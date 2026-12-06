@@ -109,7 +109,7 @@
     color-scheme: dark;
    } }
   *{ box-sizing:border-box; }
-  html,body{ margin:0; padding:0; }
+  html,body{ margin:0; padding:0; overscroll-behavior-y:none; }
   html{ -webkit-text-size-adjust:100%; scroll-padding-top: calc(var(--top) + 8px); }
   body{
     background: var(--bg-deep); color: var(--text);
@@ -559,7 +559,7 @@
   .overlay-back svg{ width:22px; height:22px; }
   .overlay-back:hover{ background: rgba(255,255,255,.08); }
   .overlay-title{ margin:0 0 0 4px; font-size:calc(17px * var(--fs)); font-weight:600; }
-  .overlay-body{ flex:1; overflow-y:auto; padding:16px 16px calc(28px + env(safe-area-inset-bottom)); overscroll-behavior:contain; }
+  .overlay-body{ flex:1; overflow-y:auto; padding:16px 16px calc(28px + env(safe-area-inset-bottom)); overscroll-behavior:none; }
   .card{
     background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg);
     padding:16px; margin-bottom:12px; box-shadow: var(--shadow-sm);
@@ -659,6 +659,24 @@
   .md-preview .md-empty{ color: var(--text-3); font-style:italic; }
   .md-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; }
   .md-foot .hint{ margin:0; }
+  .badge{ display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 6px; margin-left:6px;
+    border-radius:999px; background: var(--primary-50); color: var(--primary); font-size:calc(12px * var(--fs)); font-weight:600; }
+  .badge:empty{ display:none; }
+  .md-drafts{ margin:10px 0 4px; padding:12px 14px 10px; }
+  .md-drafts-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .md-drafts-head .card-title{ margin:0; }
+  .draftlist{ list-style:none; margin:6px 0 0; padding:0; }
+  .draftlist li{ display:flex; align-items:center; gap:6px; border-top:1px solid var(--border); }
+  .draftlist li:first-child{ border-top:none; }
+  .draftlist .d-open{ flex:1; min-width:0; text-align:left; background:none; border:none; padding:11px 0; cursor:pointer; color: var(--text); font:inherit; }
+  .draftlist .d-title{ display:block; font-size:calc(14.5px * var(--fs)); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .draftlist .d-meta{ display:block; font-size:calc(12.5px * var(--fs)); color: var(--text-3); margin-top:2px; }
+  .draftlist li.current .d-meta::before{ content:"Geöffnet · "; color: var(--primary); font-weight:600; }
+  .draftlist .d-del{ width:38px; height:38px; flex-shrink:0; border:none; background:none; color: var(--text-4); border-radius:8px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .draftlist .d-del svg{ width:18px; height:18px; }
+  .draftlist .d-del:hover, .draftlist .d-del:active{ color: var(--danger); background: var(--danger-50); }
+  .draftlist-empty{ font-size:calc(13.5px * var(--fs)); color: var(--text-3); margin:8px 0 2px; }
   .formatgrid-4{ grid-template-columns: repeat(4, minmax(0,1fr)); }
   .formatgrid-4 .fmt{ padding-left:8px; padding-right:8px; }
   #md-fmt-hint{ margin-top:10px; }
@@ -1071,7 +1089,16 @@
 
       <div class="md-open">
         <button type="button" class="btn secondary md-open-btn" id="md-open">Datei öffnen</button>
+        <button type="button" class="btn secondary md-open-btn" id="md-drafts-btn" aria-expanded="false" aria-controls="md-drafts">Entwürfe<span class="badge" id="md-drafts-count"></span></button>
         <span class="md-open-types">.md · .txt · .pdf · .docx · .html</span>
+      </div>
+      <div class="card md-drafts" id="md-drafts" hidden>
+        <div class="md-drafts-head">
+          <p class="card-title">Entwürfe auf diesem Gerät</p>
+          <button type="button" class="linkbtn" id="md-new2">Neuer Entwurf</button>
+        </div>
+        <ul class="draftlist" id="md-draftlist"></ul>
+        <p class="hint">Alles, was du schreibst, wird laufend gespeichert und bleibt auch nach einem Neustart oder Update erhalten. Weg ist ein Entwurf erst, wenn du ihn hier löschst.</p>
       </div>
       <input type="file" id="md-input" accept=".md,.markdown,.mdown,.txt,.text,.pdf,.docx,.html,.htm,text/markdown,text/plain,text/html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
       <div class="status" id="md-load-status"></div>
@@ -1118,8 +1145,8 @@
         placeholder="# Überschrift&#10;&#10;Text mit **fett**, *kursiv* und [Link](https://example.com)&#10;&#10;- Aufzählung&#10;- [ ] Aufgabe&#10;&#10;| Spalte | Wert |&#10;| --- | --- |&#10;| A | 1 |"></textarea>
       <div class="md-preview" id="md-preview" hidden></div>
       <div class="md-foot">
-        <span class="hint" id="md-draft-note">Dein Text wird auf diesem Gerät zwischengespeichert.</span>
-        <button type="button" class="linkbtn" id="md-clear">Leeren</button>
+        <span class="hint" id="md-draft-note">Wird automatisch auf diesem Gerät gespeichert.</span>
+        <button type="button" class="linkbtn" id="md-new">Neuer Entwurf</button>
       </div>
 
       <p class="field-label">Speichern als</p>
@@ -1209,6 +1236,7 @@
 
       <button class="btn" id="scan-save" disabled>Als PDF speichern</button>
       <button class="btn secondary" id="scan-clear" disabled>Warteschlange leeren</button>
+      <p class="hint" id="scan-keep-hint" hidden>Die Seiten bleiben auf diesem Gerät gespeichert, auch nach einem Neustart – bis du die Warteschlange leerst.</p>
       <div class="status" id="scan-status"></div>
     </section>
 
@@ -1332,9 +1360,10 @@
 
       <p class="set-group">Daten auf diesem Gerät</p>
       <div class="card">
-        <p class="hint" style="margin-top:0">Einstellungen und dein Markdown-Entwurf werden nur auf diesem Gerät gespeichert – nichts davon verlässt es.</p>
+        <p class="hint" style="margin-top:0">Einstellungen, Markdown-Entwürfe und gescannte Seiten werden nur auf diesem Gerät gespeichert – nichts davon verlässt es. Sie bleiben auch nach Neustart und Updates erhalten.</p>
+        <p class="hint" id="set-data-summary"></p>
         <div class="set-actions">
-          <button type="button" class="btn secondary" id="set-clear-draft">Markdown-Entwurf löschen</button>
+          <button type="button" class="btn secondary" id="set-clear-draft">Alle Markdown-Entwürfe löschen</button>
           <button type="button" class="btn secondary danger" id="set-reset">Alle Einstellungen zurücksetzen</button>
         </div>
         <div class="status" id="set-status"></div>
@@ -1480,12 +1509,64 @@
 /* ============================================================
    APP-RAHMEN: Version, Hinweise, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '2.3.0';           // gleicher Wert wie in sw.js
+const APP_VERSION = '2.4.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PDFCONVERT_CONFIG || {};
 document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
 
 function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) { /* privater Modus */ } }
+/* ---------- Datenspeicher auf dem Gerät (IndexedDB) ----------
+   Für Inhalte, die man in der App erstellt: Markdown-Entwürfe und gescannte Seiten.
+   Bleibt bei Neustart und App-Updates erhalten; gelöscht wird nur auf Wunsch. */
+const Vault = (() => {
+  let dbp = null;
+  function open(){
+    if (dbp) return dbp;
+    dbp = new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('IndexedDB nicht verfügbar')); return; }
+      const r = indexedDB.open('pdfconvert-daten', 1);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains('entwuerfe')) db.createObjectStore('entwuerfe', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('scanseiten')) db.createObjectStore('scanseiten', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      };
+      r.onsuccess = () => {
+        const db = r.result;
+        db.onversionchange = () => { db.close(); dbp = null; };
+        db.onclose = () => { dbp = null; };
+        resolve(db);
+      };
+      r.onerror = () => reject(r.error);
+      r.onblocked = () => reject(new Error('Datenbank blockiert'));
+    });
+    dbp.catch(() => { dbp = null; });
+    return dbp;
+  }
+  async function run(store, mode, fn){
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      const t = db.transaction(store, mode);
+      const req = fn(t.objectStore(store));
+      t.oncomplete = () => resolve(req ? req.result : undefined);
+      t.onerror = t.onabort = () => reject(t.error || new Error('Speichern fehlgeschlagen'));
+    });
+  }
+  let asked = false;
+  return {
+    get: (store, key) => run(store, 'readonly', st => st.get(key)),
+    all: store => run(store, 'readonly', st => st.getAll()),
+    put: (store, value, key) => run(store, 'readwrite', st => key === undefined ? st.put(value) : st.put(value, key)),
+    del: (store, key) => run(store, 'readwrite', st => st.delete(key)),
+    clear: store => run(store, 'readwrite', st => st.clear()),
+    // Browser bitten, die Daten nicht bei Platzmangel zu verwerfen
+    persist(){
+      if (asked) return; asked = true;
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) { /* egal */ }
+    }
+  };
+})();
+
 /* ---------- Einstellungen (werden nur auf diesem Gerät gespeichert) ---------- */
 const SETTINGS_KEY = 'pdfconvert:einstellungen';
 const SETTINGS_DEFAULT = {
@@ -1797,12 +1878,23 @@ const settingsEl = document.getElementById('settings');
   window.addEventListener('pdfconvert:theme', render);
 
   $('set-clear-draft').addEventListener('click', () => {
-    if (!confirm('Den Markdown-Entwurf auf diesem Gerät löschen?')) return;
-    const ta = $('md-text');
-    if (ta) { ta.value = ''; ta.dispatchEvent(new Event('input')); }
-    try { localStorage.removeItem('pdfconvert:markdown-entwurf'); } catch (e) { /* ohne Speicher */ }
-    showStatus($('set-status'), 'Der Markdown-Entwurf wurde gelöscht.', 'ok');
+    if (!confirm('Alle Markdown-Entwürfe auf diesem Gerät endgültig löschen?')) return;
+    window.dispatchEvent(new Event('pdfconvert:entwuerfe-loeschen'));
+    showStatus($('set-status'), 'Alle Markdown-Entwürfe wurden gelöscht.', 'ok');
   });
+  // Überblick, was gerade auf dem Gerät liegt
+  const summary = { drafts: 0, pages: 0 };
+  function renderSummary(){
+    const parts = [];
+    if (summary.drafts) parts.push(`${summary.drafts} ${summary.drafts === 1 ? 'Markdown-Entwurf' : 'Markdown-Entwürfe'}`);
+    if (summary.pages) parts.push(`${summary.pages} gescannte ${summary.pages === 1 ? 'Seite' : 'Seiten'}`);
+    $('set-data-summary').textContent = parts.length ? 'Gespeichert: ' + parts.join(' · ') + '.' : '';
+    $('set-data-summary').hidden = !parts.length;
+    $('set-clear-draft').disabled = !summary.drafts;
+  }
+  window.addEventListener('pdfconvert:entwuerfe', e => { summary.drafts = e.detail; renderSummary(); });
+  window.addEventListener('pdfconvert:scanseiten', e => { summary.pages = e.detail; renderSummary(); });
+  renderSummary();
   $('set-reset').addEventListener('click', () => {
     if (!confirm('Alle Einstellungen auf die Standardwerte zurücksetzen?')) return;
     Settings.reset();
@@ -1871,7 +1963,7 @@ const settingsEl = document.getElementById('settings');
     '<h3>2. Verarbeitung deiner Dateien</h3><p>Alle Funktionen – Umwandeln, Bearbeiten, Exportieren, Scannen und Texterkennung – laufen ausschließlich lokal in deinem Browser. Die Inhalte deiner Dateien werden zu keinem Zeitpunkt an uns oder an Dritte übertragen und von uns nicht gespeichert. Sie befinden sich nur während der Bearbeitung im Arbeitsspeicher deines Geräts.</p>' +
     '<h3>3. Bereitstellung der App (Server-Logdateien)</h3><p>Die App wird über ' + hostName + (host.anbieter ? ' (' + escHtml(host.anbieter) + ')' : '') + ' ausgeliefert. Beim Abruf verarbeitet der Hosting-Anbieter technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, abgerufene Datei, übertragene Datenmenge, Browser und Betriebssystem sowie ggf. die zuvor besuchte Seite. Dies dient der Auslieferung und der Sicherheit des Angebots (Art. 6 Abs. 1 lit. f DSGVO). Werden dabei Daten in die USA übermittelt, geschieht dies auf Grundlage des Angemessenheitsbeschlusses zum EU-US Data Privacy Framework (Art. 45 DSGVO) bzw. von Standardvertragsklauseln (Art. 46 DSGVO).' +
       (host.datenschutz ? ' Weitere Informationen: <a href="' + escHtml(host.datenschutz) + '" target="_blank" rel="noopener">Datenschutzhinweise des Hosting-Anbieters</a>.' : '') + '</p>' +
-    '<h3>4. Speicherung auf deinem Gerät</h3><p>Damit die App offline funktioniert, legt dein Browser die Programmdateien im App-Speicher (Service Worker/Cache) ab; die Sprachdaten der Texterkennung werden zusätzlich in der Browser-Datenbank (IndexedDB) gespeichert. Außerdem speichert die App im lokalen Speicher des Browsers (localStorage) deine Einstellungen (z. B. Erscheinungsbild, Schriftgröße und Standardwerte), den zuletzt genutzten Bereich, ob der Hinweis „offline verfügbar“ bereits angezeigt wurde und – wenn du den Markdown-Bereich nutzt – deinen Markdown-Entwurf, damit er beim nächsten Öffnen noch da ist. Diese Daten verlassen dein Gerät nicht; den Markdown-Entwurf und die Einstellungen kannst du jederzeit unter Einstellungen (Zahnrad oben rechts) löschen bzw. zurücksetzen. Die Speicherung ist für den von dir gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Website-Daten in deinem Browser oder durch Entfernen der App löschen.</p>' +
+    '<h3>4. Speicherung auf deinem Gerät</h3><p>Damit die App offline funktioniert, legt dein Browser die Programmdateien im App-Speicher (Service Worker/Cache) ab; die Sprachdaten der Texterkennung werden zusätzlich in der Browser-Datenbank (IndexedDB) gespeichert. Außerdem speichert die App im lokalen Speicher des Browsers (localStorage) deine Einstellungen (z. B. Erscheinungsbild, Schriftgröße und Standardwerte), den zuletzt genutzten Bereich, ob der Hinweis „offline verfügbar“ bereits angezeigt wurde und den gerade bearbeiteten Markdown-Text. In der Browser-Datenbank (IndexedDB) liegen außerdem deine Markdown-Entwürfe und die Fotos in der Scan-Warteschlange, damit nichts verloren geht, wenn die App geschlossen, das Gerät neu gestartet oder die App aktualisiert wird. Diese Daten verlassen dein Gerät nicht. Entwürfe löschst du im Markdown-Bereich unter „Entwürfe“ oder alle auf einmal in den Einstellungen (Zahnrad oben rechts), gescannte Seiten mit „Warteschlange leeren“; die Einstellungen lassen sich dort zurücksetzen. Die Speicherung ist für den von dir gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Website-Daten in deinem Browser oder durch Entfernen der App löschen.</p>' +
     '<h3>5. Keine Cookies, kein Tracking, keine Drittanbieter</h3><p>Die App verwendet keine Cookies, keine Analyse- oder Werbedienste und lädt keine Inhalte von fremden Servern (z. B. keine externen Schriftarten).</p>' +
     '<h3>6. Kontakt</h3><p>Wenn du uns per E-Mail kontaktierst, verarbeiten wir deine Angaben zur Bearbeitung der Anfrage (Art. 6 Abs. 1 lit. b bzw. f DSGVO) und löschen sie, sobald sie dafür nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>' +
     '<h3>7. Deine Rechte</h3><p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO).</p>' +
@@ -6176,10 +6268,176 @@ function setupImageMode(prefix){
   };
   let view = 'write', fmt = 'pdf', family = 'sans', loadedBase = '', timer = null, parsed = null;
 
-  try {
-    const d = localStorage.getItem(DRAFT);
-    if (d) ta.value = d;
-  } catch (e) { draftNote.textContent = ''; }
+  /* ----- Entwürfe: laufend gespeichert ------
+     Der aktuelle Text liegt sofort (bei jeder Eingabe) im localStorage und kurz darauf in der
+     Datenbank. Neue Dateien und „Neuer Entwurf“ legen einen weiteren Entwurf an – nichts wird überschrieben. */
+  const DRAFT_ID = 'pdfconvert:markdown-entwurf-id', DRAFT_TIME = 'pdfconvert:markdown-entwurf-zeit';
+  const draftsBtn = $('md-drafts-btn'), draftsBox = $('md-drafts'), draftList = $('md-draftlist'), draftCount = $('md-drafts-count');
+  const newId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const hadId = !!lsGet(DRAFT_ID);
+  let cur = { id: lsGet(DRAFT_ID) || newId(), created: Date.now(), updated: +lsGet(DRAFT_TIME) || Date.now() };
+  let lastSaved = lsGet(DRAFT) || '';
+  let dbTimer = null;
+  const drafts = new Map();
+  ta.value = lastSaved;
+
+  const draftTitle = text => {
+    let t = '';
+    try { t = MD.title(MD.parse(text)) || ''; } catch (e) { /* egal */ }
+    if (!t) t = (text.split('\n').map(l => l.replace(/^[\s#>*+|`~-]+|^\d+[.)]\s+|^\[[ xX]\]\s+/g, '').replace(/[*_`~]/g, '').trim()).find(Boolean) || '');
+    return t.replace(/\s+/g, ' ').slice(0, 90) || 'Ohne Titel';
+  };
+  const countWords = text => (text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;
+  const two = n => String(n).padStart(2, '0');
+  function when(ts){
+    const d = new Date(ts), now = new Date(), diff = (now - d) / 60000;
+    const hm = `${two(d.getHours())}:${two(d.getMinutes())}`;
+    if (diff < 1) return 'gerade eben';
+    if (diff < 60) return `vor ${Math.floor(diff)} Min.`;
+    const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const days = Math.round((day(now) - day(d)) / 86400000);
+    if (days === 0) return `heute, ${hm}`;
+    if (days === 1) return `gestern, ${hm}`;
+    return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + `, ${hm}`;
+  }
+  function noteSaved(){
+    draftNote.textContent = ta.value.trim() ? `Automatisch gespeichert · ${when(cur.updated)}` : 'Wird automatisch auf diesem Gerät gespeichert.';
+  }
+  function saveLocal(){
+    const text = ta.value;
+    if (text === lastSaved) return;
+    lastSaved = text;
+    cur.updated = Date.now();
+    lsSet(DRAFT, text); lsSet(DRAFT_ID, cur.id); lsSet(DRAFT_TIME, String(cur.updated));
+    clearTimeout(dbTimer); dbTimer = setTimeout(saveDb, 600);
+    noteSaved();
+  }
+  async function saveDb(){
+    clearTimeout(dbTimer); dbTimer = null;
+    const text = ta.value;
+    const rec = { id: cur.id, text, title: draftTitle(text), created: cur.created, updated: cur.updated, base: loadedBase };
+    try {
+      if (text.trim()) { drafts.set(rec.id, rec); await Vault.put('entwuerfe', rec); Vault.persist(); }
+      else { drafts.delete(rec.id); await Vault.del('entwuerfe', rec.id); }
+    } catch (e) { /* der aktuelle Text liegt trotzdem im localStorage */ }
+    renderDrafts();
+  }
+  const flush = () => { if (dbTimer) saveDb(); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { saveLocal(); flush(); } });
+  addEventListener('pagehide', () => { saveLocal(); flush(); });
+  ta.addEventListener('input', saveLocal);
+  ta.addEventListener('blur', () => { saveLocal(); flush(); });
+
+  function setCurrent(rec, text){
+    cur = { id: rec.id, created: rec.created, updated: rec.updated };
+    ta.value = lastSaved = text;
+    lsSet(DRAFT, text); lsSet(DRAFT_ID, cur.id); lsSet(DRAFT_TIME, String(cur.updated));
+    filename.value = '';
+    loadStatus.className = 'status';
+    status.className = 'status';
+  }
+  // Aktuellen Text als Entwurf sichern und mit einem leeren Entwurf weitermachen
+  function startNew(){
+    saveLocal(); flush();
+    const now = Date.now();
+    setCurrent({ id: newId(), created: now, updated: now }, '');
+    loadedBase = '';
+    refresh(); renderDrafts();
+  }
+  function openDraft(rec){
+    if (rec.id === cur.id) { toggleDrafts(false); return; }
+    saveLocal(); flush();
+    setCurrent(rec, rec.text);
+    loadedBase = rec.base || '';
+    refresh(); renderDrafts();
+    toggleDrafts(false);
+    if (view === 'write') ta.focus({ preventScroll: true });
+  }
+  async function deleteDraft(rec){
+    if (!confirm(`Den Entwurf „${rec.title}“ endgültig löschen?`)) return;
+    drafts.delete(rec.id);
+    try { await Vault.del('entwuerfe', rec.id); } catch (e) { /* egal */ }
+    if (rec.id === cur.id) {
+      clearTimeout(dbTimer); dbTimer = null;
+      const now = Date.now();
+      setCurrent({ id: newId(), created: now, updated: now }, '');
+      loadedBase = '';
+      refresh();
+    }
+    renderDrafts();
+  }
+  function renderDrafts(){
+    const list = [...drafts.values()].sort((a, b) => b.updated - a.updated);
+    draftCount.textContent = list.length > 1 || (list.length === 1 && list[0].id !== cur.id) ? String(list.length) : '';
+    window.dispatchEvent(new CustomEvent('pdfconvert:entwuerfe', { detail: list.length }));
+    if (draftsBox.hidden) return;
+    draftList.innerHTML = '';
+    if (!list.length) {
+      const p = document.createElement('li'); p.className = 'draftlist-empty'; p.textContent = 'Noch keine Entwürfe – schreib einfach los.';
+      draftList.appendChild(p);
+      return;
+    }
+    list.forEach(rec => {
+      const li = document.createElement('li');
+      if (rec.id === cur.id) li.className = 'current';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'd-open';
+      const t = document.createElement('span'); t.className = 'd-title'; t.textContent = rec.title;
+      const m = document.createElement('span'); m.className = 'd-meta';
+      const w = countWords(rec.text);
+      m.textContent = `${when(rec.updated)} · ${w.toLocaleString('de-DE')} ${w === 1 ? 'Wort' : 'Wörter'}`;
+      b.append(t, m);
+      b.addEventListener('click', () => openDraft(rec));
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'd-del';
+      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+      del.setAttribute('aria-label', `Entwurf „${rec.title}“ löschen`);
+      del.addEventListener('click', () => deleteDraft(rec));
+      li.append(b, del);
+      draftList.appendChild(li);
+    });
+  }
+  function toggleDrafts(open){
+    draftsBox.hidden = !open;
+    draftsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { saveLocal(); flush(); renderDrafts(); }
+  }
+  draftsBtn.addEventListener('click', () => toggleDrafts(draftsBox.hidden));
+  $('md-new').addEventListener('click', () => {
+    if (!ta.value.trim()) { if (view === 'write') ta.focus(); return; }
+    startNew();
+    toast('Neuer Entwurf – der vorige liegt unter „Entwürfe“.', { id: 'md-new' });
+    if (view === 'write') ta.focus({ preventScroll: true });
+  });
+  $('md-new2').addEventListener('click', () => { if (ta.value.trim()) startNew(); toggleDrafts(false); if (view === 'write') ta.focus({ preventScroll: true }); });
+  window.addEventListener('pdfconvert:entwuerfe-loeschen', async () => {
+    clearTimeout(dbTimer); dbTimer = null;
+    drafts.clear();
+    const now = Date.now();
+    setCurrent({ id: newId(), created: now, updated: now }, '');
+    loadedBase = '';
+    refresh(); renderDrafts();
+    try { await Vault.clear('entwuerfe'); } catch (e) { /* egal */ }
+  });
+
+  // Gespeicherte Entwürfe laden (und ältere Einzel-Entwürfe übernehmen)
+  (async () => {
+    let list = [];
+    try { list = await Vault.all('entwuerfe'); } catch (e) { /* ohne Datenbank: nur localStorage */ }
+    list.forEach(r => { if (!drafts.has(r.id)) drafts.set(r.id, r); });
+    const stored = drafts.get(cur.id);
+    if (stored) { cur.created = stored.created; if (!loadedBase) loadedBase = stored.base || ''; }
+    if (ta.value.trim()) {
+      lsSet(DRAFT_ID, cur.id);   // ältere Fassung der App kannte nur den Text
+      if (!stored || stored.text !== ta.value) { cur.updated = +lsGet(DRAFT_TIME) || Date.now(); saveDb(); }
+    } else if (!hadId && list.length && !lastSaved) {
+      // localStorage leer (z. B. vom System geleert): neuesten Entwurf aus der Datenbank öffnen
+      const last = list.sort((a, b) => b.updated - a.updated)[0];
+      setCurrent(last, last.text);
+      loadedBase = last.base || '';
+      refresh();
+    }
+    renderDrafts();
+    noteSaved();
+  })();
 
   const doc = () => { if (!parsed) parsed = MD.parse(ta.value); return parsed; };
   function defaultBase(){
@@ -6190,7 +6448,8 @@ function setupImageMode(prefix){
   function refresh(){
     parsed = null;
     const text = ta.value;
-    try { localStorage.setItem(DRAFT, text); } catch (e) { /* Speichern nicht möglich */ }
+    saveLocal();
+    noteSaved();
     const words = (text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;
     stats.textContent = text.trim() ? `${words.toLocaleString('de-DE')} ${words === 1 ? 'Wort' : 'Wörter'} · ${text.length.toLocaleString('de-DE')} Zeichen` : '';
     runBtn.disabled = !text.trim();
@@ -6345,15 +6604,6 @@ function setupImageMode(prefix){
     else if (k === 'k') { e.preventDefault(); ACTIONS.link(); }
   });
 
-  $('md-clear').addEventListener('click', () => {
-    if (ta.value.trim() && !confirm('Den gesamten Text löschen?')) return;
-    ta.value = '';
-    loadedBase = '';
-    loadStatus.className = 'status';
-    status.className = 'status';
-    refresh();
-    if (view === 'write') ta.focus();
-  });
 
   /* ----- Datei öffnen ----- */
   const input = $('md-input');
@@ -6365,7 +6615,6 @@ function setupImageMode(prefix){
   });
   async function openFile(file){
     const ext = fileExt(file.name);
-    if (ta.value.trim() && !confirm('Der aktuelle Text wird durch den Inhalt der Datei ersetzt. Fortfahren?')) return;
     showStatus(loadStatus, 'Datei wird gelesen …');
     let md = '', note = '', converted = true;
     try {
@@ -6395,10 +6644,14 @@ function setupImageMode(prefix){
       showStatus(loadStatus, (e && e.message) || 'Die Datei konnte nicht gelesen werden.', 'error');
       return;
     }
+    const keptOld = !!ta.value.trim();
+    if (keptOld) { saveLocal(); flush(); }
+    const now = Date.now();
+    setCurrent({ id: keptOld ? newId() : cur.id, created: now, updated: now }, '');
     ta.value = md;
     loadedBase = file.name.replace(/\.[^.]+$/, '').trim() || 'dokument';
-    filename.value = '';
     refresh();
+    if (keptOld) toast('Dein bisheriger Text liegt unter „Entwürfe“.', { id: 'md-new' });
     showStatus(loadStatus, converted
       ? `„${file.name}“ wurde in Markdown umgewandelt.${note} Du kannst den Text jetzt bearbeiten und speichern.`
       : `„${file.name}“ geöffnet.${note}`, 'ok');
@@ -6459,7 +6712,22 @@ function setupImageMode(prefix){
   Settings.on((k, v) => { if (k === 'scanOcr') ocrToggle.checked = !!v; });
   const filenameInput = document.getElementById('scan-filename');
 
-  let queue = []; // {file, url}
+  let queue = []; // {id, file, url}
+  const keepHint = document.getElementById('scan-keep-hint');
+  const ORDER_KEY = 'scan-reihenfolge';
+  const newPageId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  // Seiten liegen in der Gerätedatenbank, damit sie einen Neustart oder ein Update überstehen
+  const saveOrder = () => Vault.put('kv', queue.map(q => q.id), ORDER_KEY).catch(() => {});
+  let storeWarned = false;
+  async function storePage(item){
+    try {
+      const data = await item.file.arrayBuffer();
+      await Vault.put('scanseiten', { id: item.id, name: item.file.name, type: item.file.type, lastModified: item.file.lastModified, data });
+      Vault.persist();
+    } catch (e) {
+      if (!storeWarned) { storeWarned = true; toast('Die Seiten konnten nicht dauerhaft gespeichert werden – vermutlich ist der Speicher voll. Speichere die PDF, bevor du die App schließt.', { type: 'error', timeout: 9000 }); }
+    }
+  }
 
   const pickBtn = document.getElementById('scan-pick-btn');
   const pickInput = document.getElementById('scan-pick');
@@ -6468,9 +6736,11 @@ function setupImageMode(prefix){
   pickBtn.addEventListener('click', () => pickInput.click());
   function addImages(files){
     const imgs = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name));
-    imgs.forEach(f => queue.push({ file: f, url: URL.createObjectURL(f) }));
+    const added = imgs.map(f => ({ id: newPageId(), file: f, url: URL.createObjectURL(f) }));
+    queue.push(...added);
     if (imgs.length) statusEl.className = 'status';
     refresh();
+    if (added.length) Promise.all(added.map(storePage)).then(saveOrder);
   }
   for (const el of [input, pickInput]) {
     el.addEventListener('change', () => {
@@ -6491,9 +6761,9 @@ function setupImageMode(prefix){
       img.alt = 'Seite ' + (i + 1);
       const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.innerHTML = ICONS.close;
       rm.setAttribute('aria-label', `Seite ${i + 1} entfernen`);
-      rm.onclick = () => { URL.revokeObjectURL(item.url); queue.splice(i,1); refresh(); };
+      rm.onclick = () => { URL.revokeObjectURL(item.url); queue.splice(i,1); refresh(); Vault.del('scanseiten', item.id).catch(() => {}); saveOrder(); };
       div.appendChild(img); div.appendChild(num); div.appendChild(rm);
-      const swap = j => { const t = queue[i]; queue[i] = queue[j]; queue[j] = t; refresh(); };
+      const swap = j => { const t = queue[i]; queue[i] = queue[j]; queue[j] = t; refresh(); saveOrder(); };
       if (i > 0) {
         const l = document.createElement('button'); l.type = 'button'; l.className = 'mv left'; l.innerHTML = ICONS.left;
         l.setAttribute('aria-label', `Seite ${i + 1} nach vorn`); l.onclick = () => swap(i - 1); div.appendChild(l);
@@ -6505,16 +6775,40 @@ function setupImageMode(prefix){
       queueEl.appendChild(div);
     });
     orderHint.hidden = queue.length < 2;
+    keepHint.hidden = queue.length === 0;
     saveBtn.disabled = queue.length === 0;
     clearBtn.disabled = queue.length === 0;
+    window.dispatchEvent(new CustomEvent('pdfconvert:scanseiten', { detail: queue.length }));
   }
   refresh();
 
+  // Seiten aus der letzten Sitzung wiederherstellen
+  (async () => {
+    let recs = [], order = null;
+    try { [order, recs] = await Promise.all([Vault.get('kv', ORDER_KEY), Vault.all('scanseiten')]); } catch (e) { return; }
+    if (!recs || !recs.length) return;
+    const byId = new Map(recs.map(r => [r.id, r]));
+    const ids = Array.isArray(order) ? order.filter(id => byId.has(id)) : [];
+    recs.forEach(r => { if (!ids.includes(r.id)) ids.push(r.id); });
+    const restored = ids.map(id => {
+      const r = byId.get(id);
+      const file = new File([r.data], r.name || 'scan.jpg', { type: r.type || 'image/jpeg', lastModified: r.lastModified || Date.now() });
+      return { id, file, url: URL.createObjectURL(file) };
+    });
+    queue = restored.concat(queue.filter(q => !byId.has(q.id)));
+    refresh();
+    saveOrder();
+    showStatus(statusEl, `${restored.length} ${restored.length === 1 ? 'Seite' : 'Seiten'} aus deiner letzten Sitzung wiederhergestellt.`, 'ok');
+  })();
+
   clearBtn.addEventListener('click', () => {
+    if (queue.length > 1 && !confirm(`Alle ${queue.length} Seiten aus der Warteschlange löschen?`)) return;
     queue.forEach(i => URL.revokeObjectURL(i.url));
     queue = [];
     refresh();
     statusEl.className = 'status';
+    Vault.clear('scanseiten').catch(() => {});
+    saveOrder();
   });
 
   saveBtn.addEventListener('click', async () => {
@@ -6552,6 +6846,143 @@ function setupImageMode(prefix){
     }
     saveBtn.disabled = false;
   });
+})();
+
+/* ---------- Federung am Rand ----------
+   Das Gummiband des Browsers ist abgeschaltet (overscroll-behavior), sonst lässt sich die App
+   weit über den Rand ziehen. Stattdessen gibt der Inhalt mit wachsendem Widerstand höchstens
+   ein Stück nach und federt beim Loslassen zurück. Kopf- und Tab-Leiste bleiben stehen. */
+(() => {
+  const reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  const page = document.scrollingElement || document.documentElement;
+  const pageMove = [document.querySelector('.shell > main'), document.querySelector('.app-foot')].filter(Boolean);
+  const MAX = 72;                                            // weiter geht es nicht (px)
+  const SPRING = 'transform .55s cubic-bezier(.2, 1.35, .35, 1)';  // zurück mit leichtem Nachschwingen
+  const rubber = d => MAX * (1 - 1 / (d * 0.55 / MAX + 1));  // je weiter, desto zäher
+  const unrubber = o => MAX / 0.55 * (1 / (1 - Math.min(o, MAX - 1) / MAX) - 1);
+
+  let ctx = null, startX = 0, startY = 0, decided = false, dir = 0, offset = 0, lastTouchEnd = 0;
+
+  const geom = c => c.page
+    ? { top: page.scrollTop, h: window.innerHeight, sh: page.scrollHeight }
+    : { top: c.sc.scrollTop, h: c.sc.clientHeight, sh: c.sc.scrollHeight };
+  const atTop = c => geom(c).top <= 0;
+  const atBottom = c => { const g = geom(c); return g.top + g.h >= g.sh - 1; };
+  const place = (els, y, anim) => els.forEach(el => {
+    el.style.transition = anim ? SPRING : 'none';
+    el.style.transform = y ? `translate3d(0,${y.toFixed(1)}px,0)` : '';
+  });
+  const currentY = el => {
+    const m = getComputedStyle(el).transform;
+    if (!m || m === 'none') return 0;
+    const v = m.match(/-?[\d.]+/g);
+    return v ? +v[v.length === 6 ? 5 : 13] || 0 : 0;
+  };
+
+  function contextFor(target){
+    if (!(target instanceof Element)) return null;
+    let sc, move, isPage = false;
+    if (document.body.style.overflow === 'hidden') {           // Einstellungen oder Info offen
+      sc = target.closest('.overlay:not([hidden]) .overlay-body');
+      if (!sc) return null;
+      move = [sc];
+    } else {
+      if (target.closest('.overlay, .sheet-backdrop')) return null;
+      sc = page; move = pageMove; isPage = true;
+    }
+    // Eigene Scrollbereiche (Vorschau, Textfelder …) scrollen selbst
+    for (let el = target; el && el !== sc && el !== document.body; el = el.parentElement) {
+      const oy = getComputedStyle(el).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return null;
+    }
+    return { sc, move, page: isPage };
+  }
+
+  addEventListener('touchstart', e => {
+    ctx = null;
+    if (reduce.matches || e.touches.length !== 1) return;
+    const c = contextFor(e.target);
+    if (!c) return;
+    ctx = c; decided = false; dir = 0; offset = 0;
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    // Mitten im Zurückfedern wieder angefasst: dort weitermachen
+    const carry = currentY(c.move[0]);
+    if (Math.abs(carry) > 0.5) {
+      offset = carry; dir = Math.sign(carry); decided = true;
+      startY -= dir * unrubber(Math.abs(carry));
+      place(c.move, carry, false);
+    }
+  }, { passive: true });
+
+  addEventListener('touchmove', e => {
+    if (!ctx) return;
+    if (e.touches.length !== 1) { release(); return; }
+    const t = e.touches[0], dx = t.clientX - startX, dy = t.clientY - startY;
+    if (!decided) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      decided = true;
+      if (Math.abs(dx) > Math.abs(dy)) { ctx = null; return; }  // seitliche Geste
+    }
+    if (!dir) {                                                 // Federung beginnt erst am Rand
+      if (dy > 0 && atTop(ctx)) dir = 1;
+      else if (dy < 0 && atBottom(ctx)) dir = -1;
+      else return;
+      startY = t.clientY;
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    const d = (t.clientY - startY) * dir;
+    if (d <= 0) {                                               // wieder in die Seite hinein: normal scrollen
+      if (offset) place(ctx.move, 0, false);
+      offset = 0; dir = 0;
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    offset = rubber(d) * dir;
+    place(ctx.move, offset, false);
+  }, { passive: false });
+
+  function release(){
+    if (ctx && offset) {
+      const els = ctx.move;
+      place(els, 0, true);
+      setTimeout(() => els.forEach(el => { if (!el.style.transform) el.style.transition = ''; }), 600);
+    }
+    ctx = null; offset = 0; dir = 0;
+  }
+  addEventListener('touchend', () => { lastTouchEnd = performance.now(); release(); }, { passive: true });
+  addEventListener('touchcancel', release, { passive: true });
+
+  // Nach einem Wisch, der am Rand ankommt: kurz anstoßen statt hart zu stoppen
+  const track = new WeakMap();
+  document.addEventListener('scroll', e => {
+    const isPage = e.target === document || e.target === page;
+    const sc = isPage ? page : e.target;
+    if (!isPage && !(sc instanceof Element && sc.matches('.overlay-body'))) return;
+    const now = performance.now(), top = sc.scrollTop;
+    const st = track.get(sc) || { top, t: now, v: 0, pv: 0, bumped: 0 };
+    const dt = Math.max(1, now - st.t);
+    st.pv = st.v; st.v = (top - st.top) / dt; st.top = top; st.t = now;
+    track.set(sc, st);
+    if (reduce.matches || ctx || now - lastTouchEnd > 2500 || now - st.bumped < 600) return;
+    const c = { sc, page: isPage };
+    const v = Math.max(Math.abs(st.v), Math.abs(st.pv));       // px pro ms
+    if (v < 0.5) return;
+    let sign = 0;
+    if (top <= 0 && (st.v < 0 || st.pv < 0)) sign = 1;
+    else if (atBottom(c) && (st.v > 0 || st.pv > 0)) sign = -1;
+    if (!sign) return;
+    st.bumped = now;
+    const amp = Math.min(26, 6 + v * 7) * sign;
+    (isPage ? pageMove : [sc]).forEach(el => {
+      if (!el.animate) return;
+      el.animate([
+        { transform: 'translate3d(0,0,0)', easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { transform: `translate3d(0,${amp.toFixed(1)}px,0)`, offset: 0.32, easing: 'cubic-bezier(.4,0,.2,1)' },
+        { transform: 'translate3d(0,0,0)' }
+      ], { duration: 520 });
+    });
+  }, { capture: true, passive: true });
 })();
 
 /* Direkt zu einem Bereich springen (App-Verknüpfungen: ?tab=edit usw.) */
