@@ -51,19 +51,29 @@ sonst werden die großen Bibliotheken nicht bei jedem Update neu geladen.
 
 ## Funktionen
 
-**Umwandeln:** Bilder (JPG, PNG, WEBP, GIF, BMP), TXT/MD, CSV/JSON, DOCX, XLSX und PDFs zu einer PDF
-oder zu einzelnen PDFs (ZIP). Dateien per Auswahl oder Drag & Drop.
+**Umwandeln:** Bilder (JPG, PNG, WEBP, GIF, BMP), TXT, Markdown (formatiert), CSV/JSON, DOCX, XLSX und PDFs
+zu einer PDF oder zu einzelnen PDFs (ZIP). Dateien per Auswahl oder Drag & Drop. Fotos wahlweise auf A4 mit
+weißem Rand oder als Vollbild (Seite so groß wie das Foto); Handyfotos werden automatisch aufgerichtet.
 
 **Bearbeiten – Inhalt**
 - *Text bearbeiten:* Absatz, Zeile oder neuen Text antippen und ändern, mit Live-Vorschau, Schrift,
   Größe, Farbe, Fett/Kursiv, Rückgängig. Gescannte Seiten zuerst per Texterkennung lesen. Optional
   „Alten Text endgültig entfernen“.
-- *Exportieren:* Word, Excel, CSV, Text, Bilder (JPG/PNG) und durchsuchbare PDF.
+- *Exportieren:* Word, Excel, CSV, Text, Markdown, Bilder (JPG/PNG) und durchsuchbare PDF.
 
 **Bearbeiten – Seiten:** Zusammenfügen, Trennen, Entfernen, Drehen.
 
+**Markdown:** Editor mit Formatierungsleiste, Vorschau und automatisch gespeichertem Entwurf.
+- Markdown → PDF (anklickbare Links, Lesezeichen, Seitenzahlen, Helvetica oder Times), Word (.docx mit
+  Formatvorlagen, echten Listen und Tabellen), Webseite (.html, mit Dunkelmodus) oder .md.
+- PDF, Word und HTML → Markdown: Überschriften, Absätze, Listen und Tabellen werden erkannt, gescannte
+  PDFs per Texterkennung gelesen.
+- Unterstützt: Überschriften, fett/kursiv/durchgestrichen, Links, Listen (verschachtelt), Aufgabenlisten,
+  Zitate, Code, Tabellen mit Ausrichtung, Trennlinien. Grenzen: In der PDF entfallen Emojis und seltene
+  Schriftzeichen erscheinen als „?“ (Word/HTML übernehmen alles); Bilder werden als Platzhalter gesetzt.
+
 **Scannen:** Fotos aufnehmen oder aus der Galerie wählen, Reihenfolge festlegen, optional optimieren,
-als durchsuchbare PDF speichern.
+A4 mit Rand oder Vollbild wählen, als durchsuchbare PDF speichern.
 
 **Info & Rechtliches (ⓘ):** Version, Offline-Status, App installieren, nach Updates suchen, Impressum,
 Datenschutzerklärung, Hilfe und Open-Source-Lizenzen.
