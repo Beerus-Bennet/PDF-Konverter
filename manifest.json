@@ -1,7 +1,7 @@
 {
   "name": "PDFConvert.net – PDF-Werkzeug",
   "short_name": "PDFConvert",
-  "description": "PDFs erstellen, bearbeiten, umwandeln und scannen – mit Texterkennung. Alles läuft lokal auf dem Gerät: kein Upload, kein Konto, auch offline.",
+  "description": "PDFs erstellen, bearbeiten, umwandeln und scannen – mit Markdown-Konverter und Texterkennung. Alles läuft lokal auf dem Gerät: kein Upload, kein Konto, auch offline.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
@@ -21,6 +21,7 @@
   "shortcuts": [
     { "name": "Dateien in PDF umwandeln", "short_name": "Umwandeln", "url": "./index.html?tab=convert", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "PDF bearbeiten", "short_name": "Bearbeiten", "url": "./index.html?tab=edit", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Markdown umwandeln", "short_name": "Markdown", "url": "./index.html?tab=md", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Dokument scannen", "short_name": "Scannen", "url": "./index.html?tab=scan", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
