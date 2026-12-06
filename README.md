@@ -47,13 +47,15 @@ sonst werden die großen Bibliotheken nicht bei jedem Update neu geladen.
 
 - Beim ersten Öffnen speichert der Service Worker App, Bibliotheken und Schriften (ca. 5 MB).
 - Die Texterkennung (ca. 5 MB) wird danach im Hintergrund geladen.
-- Den Stand zeigt die App unter Info (ⓘ oben rechts): „Offline-Betrieb“ und „Texterkennung offline“.
+- Den Stand zeigt die App unter „Über die App“ (Link unten auf jeder Seite oder in den Einstellungen):
+  „Offline-Betrieb“ und „Texterkennung offline“.
 
 ## Funktionen
 
 **Umwandeln:** Bilder (JPG, PNG, WEBP, GIF, BMP), TXT, Markdown (formatiert), CSV/JSON, DOCX, XLSX und PDFs
 zu einer PDF oder zu einzelnen PDFs (ZIP). Dateien per Auswahl oder Drag & Drop. Fotos wahlweise auf A4 mit
-weißem Rand oder als Vollbild (Seite so groß wie das Foto); Handyfotos werden automatisch aufgerichtet.
+weißem Rand (Breite 0–30 mm per Schieberegler) oder als Vollbild (Seite so groß wie das Foto);
+Handyfotos werden automatisch aufgerichtet.
 
 **Bearbeiten – Inhalt**
 - *Text bearbeiten:* Absatz, Zeile oder neuen Text antippen und ändern, mit Live-Vorschau, Schrift,
@@ -73,7 +75,12 @@ weißem Rand oder als Vollbild (Seite so groß wie das Foto); Handyfotos werden 
   Schriftzeichen erscheinen als „?“ (Word/HTML übernehmen alles); Bilder werden als Platzhalter gesetzt.
 
 **Scannen:** Fotos aufnehmen oder aus der Galerie wählen, Reihenfolge festlegen, optional optimieren,
-A4 mit Rand oder Vollbild wählen, als durchsuchbare PDF speichern.
+A4 mit einstellbarem weißem Rand oder Vollbild wählen, als durchsuchbare PDF speichern.
 
-**Info & Rechtliches (ⓘ):** Version, Offline-Status, App installieren, nach Updates suchen, Impressum,
-Datenschutzerklärung, Hilfe und Open-Source-Lizenzen.
+**Einstellungen (Zahnrad oben rechts):** Erscheinungsbild (automatisch wie das Gerät, hell oder dunkel),
+Schriftgröße (wie auf dem Gerät oder in vier Stufen), Startbereich beim Öffnen, Standardwerte (Fotos A4/Vollbild
+und Randbreite, Dateien zusammenfügen, Texterkennung beim Scannen, Schrift und Seitenzahlen für Markdown-PDFs),
+Markdown-Entwurf löschen und alles zurücksetzen. Gespeichert wird nur auf dem Gerät.
+
+**Info & Rechtliches** (Links unten auf jeder Seite und in den Einstellungen): Version, Offline-Status,
+App installieren, nach Updates suchen, Impressum, Datenschutzerklärung, Hilfe und Open-Source-Lizenzen.

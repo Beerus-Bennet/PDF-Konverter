@@ -6,7 +6,7 @@
 <title>PDFConvert.net – PDF-Werkzeug</title>
 <meta name="description" content="PDFs erstellen, bearbeiten, umwandeln und scannen – mit Texterkennung. Alles läuft lokal auf deinem Gerät: kein Upload, kein Konto, auch offline.">
 <meta name="theme-color" content="#0F172A">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
@@ -57,14 +57,64 @@
     --shell: 520px;
     --appbar-h: 56px;
     --top: calc(var(--appbar-h) + env(safe-area-inset-top));
+    --on-primary:#FFFFFF;      /* Schrift auf blauen Schaltflächen */
+    --success-text:#14532D; --danger-text:#8C2413; --warning-text:#6B4205;
+    --track:#D4D8DE; --seg-bg:#E5E8EC; --disabled-bg:#E8EBEF;
+    --tabbar-bg: rgba(255,255,255,.94);
+    --stage-bg:#E2E5EA; --stage-veil: rgba(226,229,234,.82);
+    --zebra:#FAFBFC;
+    --seg-active:#FFFFFF; --toast-bg:#111827;
+    --fs: 1;                   /* Schriftgröße (Einstellungen) */
+    color-scheme: light;
   }
+  /* Dunkelmodus: automatisch nach Gerät oder fest über die Einstellungen */
+  :root[data-theme="dark"]{ 
+    --bg:#0B111D; --bg-deep:#05080F; --surface:#141B29; --surface-2:#1A2232;
+    --border:#253044; --border-strong:#344058;
+    --text:#E6E9EF; --text-2:#B3BBC8; --text-3:#8A93A3; --text-4:#5F6878;
+    --brand:#0F1626;
+    --primary:#7AA2F7; --primary-hover:#93B4FA; --primary-50: rgba(122,162,247,.13); --primary-100: rgba(122,162,247,.24);
+    --primary-ring: rgba(122,162,247,.38); --on-primary:#0B111D;
+    --success:#4ADE80; --success-50: rgba(74,222,128,.10); --success-border: rgba(74,222,128,.28); --success-text:#86EFAC;
+    --danger:#F87171;  --danger-50: rgba(248,113,113,.10); --danger-border: rgba(248,113,113,.30); --danger-text:#FCA5A5;
+    --warning:#FBBF24; --warning-50: rgba(251,191,36,.10); --warning-border: rgba(251,191,36,.28); --warning-text:#FCD34D;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+    --shadow: 0 1px 3px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4);
+    --track:#3A4458; --seg-bg:#0D1320; --disabled-bg:#1E2636;
+    --tabbar-bg: rgba(20,27,41,.92);
+    --stage-bg:#0D1320; --stage-veil: rgba(13,19,32,.82);
+    --zebra: rgba(255,255,255,.03);
+    --seg-active:#2A3447; --toast-bg:#2A3447;
+    color-scheme: dark;
+   }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ 
+    --bg:#0B111D; --bg-deep:#05080F; --surface:#141B29; --surface-2:#1A2232;
+    --border:#253044; --border-strong:#344058;
+    --text:#E6E9EF; --text-2:#B3BBC8; --text-3:#8A93A3; --text-4:#5F6878;
+    --brand:#0F1626;
+    --primary:#7AA2F7; --primary-hover:#93B4FA; --primary-50: rgba(122,162,247,.13); --primary-100: rgba(122,162,247,.24);
+    --primary-ring: rgba(122,162,247,.38); --on-primary:#0B111D;
+    --success:#4ADE80; --success-50: rgba(74,222,128,.10); --success-border: rgba(74,222,128,.28); --success-text:#86EFAC;
+    --danger:#F87171;  --danger-50: rgba(248,113,113,.10); --danger-border: rgba(248,113,113,.30); --danger-text:#FCA5A5;
+    --warning:#FBBF24; --warning-50: rgba(251,191,36,.10); --warning-border: rgba(251,191,36,.28); --warning-text:#FCD34D;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+    --shadow: 0 1px 3px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4);
+    --track:#3A4458; --seg-bg:#0D1320; --disabled-bg:#1E2636;
+    --tabbar-bg: rgba(20,27,41,.92);
+    --stage-bg:#0D1320; --stage-veil: rgba(13,19,32,.82);
+    --zebra: rgba(255,255,255,.03);
+    --seg-active:#2A3447; --toast-bg:#2A3447;
+    color-scheme: dark;
+   } }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
   html{ -webkit-text-size-adjust:100%; scroll-padding-top: calc(var(--top) + 8px); }
   body{
     background: var(--bg-deep); color: var(--text);
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    font-size:15px; line-height:1.45; min-height:100vh;
+    font-size:calc(15px * var(--fs)); line-height:1.45; min-height:100vh;
     -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
   }
@@ -85,7 +135,7 @@
   }
   .brand{ display:flex; align-items:center; gap:10px; height: var(--appbar-h); }
   .brand-logo{ width:30px; height:30px; border-radius:8px; display:block; flex-shrink:0; }
-  .wordmark{ margin:0; font-size:17px; font-weight:600; letter-spacing:-.01em; color:#fff; line-height:1; }
+  .wordmark{ margin:0; font-size:calc(17px * var(--fs)); font-weight:600; letter-spacing:-.01em; color:#fff; line-height:1; }
   .wordmark .tld{ color: rgba(255,255,255,.5); font-weight:500; }
   .hdr-actions{ margin-left:auto; display:flex; align-items:center; gap:4px; }
   .hdr-btn{
@@ -96,13 +146,13 @@
   .hdr-btn:hover{ background: rgba(255,255,255,.08); color:#fff; }
   .hdr-btn:active{ background: rgba(255,255,255,.14); }
   .net-chip{
-    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px; font-size:calc(12px * var(--fs)); font-weight:600;
     padding:5px 10px; border-radius:999px; background: rgba(255,255,255,.08); color:#FCD34D;
   }
   .net-chip::before{ content:""; width:6px; height:6px; border-radius:50%; background:#F59E0B; }
   .privacy-strip{
     display:flex; align-items:center; gap:8px; padding:10px 16px;
-    background: var(--surface); border-bottom:1px solid var(--border); font-size:13px; color: var(--text-2);
+    background: var(--surface); border-bottom:1px solid var(--border); font-size:calc(13px * var(--fs)); color: var(--text-2);
   }
   .privacy-strip svg{ width:16px; height:16px; color: var(--success); flex-shrink:0; }
 
@@ -110,14 +160,14 @@
   .tabpanel{ display:none; }
   .tabpanel.active{ display:block; }
 
-  .section-title{ font-size:22px; font-weight:700; letter-spacing:-.02em; line-height:1.25; margin:0 0 6px; color: var(--text); }
-  .section-sub{ font-size:14.5px; color: var(--text-2); margin:0 0 18px; line-height:1.5; }
+  .section-title{ font-size:calc(22px * var(--fs)); font-weight:700; letter-spacing:-.02em; line-height:1.25; margin:0 0 6px; color: var(--text); }
+  .section-sub{ font-size:calc(14.5px * var(--fs)); color: var(--text-2); margin:0 0 18px; line-height:1.5; }
 
   /* ---------- Aufklappbare Hinweise ---------- */
   details.info{ margin:0 0 18px; }
   details.info summary{
     cursor:pointer; list-style:none; display:inline-flex; align-items:center; gap:8px;
-    font-size:14px; font-weight:500; color: var(--primary); padding:2px 0;
+    font-size:calc(14px * var(--fs)); font-weight:500; color: var(--primary); padding:2px 0;
   }
   details.info summary::-webkit-details-marker{ display:none; }
   details.info summary::after, .sheet-fmt > summary::after, details.legal > summary::after{
@@ -126,7 +176,7 @@
     transform: translateY(-2px) rotate(45deg); transition: transform .15s;
   }
   details.info[open] summary::after, .sheet-fmt[open] > summary::after, details.legal[open] > summary::after{ transform: translateY(2px) rotate(-135deg); }
-  details.info p{ font-size:13.5px; color: var(--text-2); line-height:1.6; margin:10px 0 0; }
+  details.info p{ font-size:calc(13.5px * var(--fs)); color: var(--text-2); line-height:1.6; margin:10px 0 0; }
   details.info[open]{ padding:14px 16px; background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); }
 
   /* ---------- Ablageflächen ---------- */
@@ -143,9 +193,9 @@
     display:flex; align-items:center; justify-content:center; margin-bottom:8px;
   }
   .dz-icon svg{ width:22px; height:22px; }
-  .dropzone strong{ font-size:15px; font-weight:600; color: var(--text); }
+  .dropzone strong{ font-size:calc(15px * var(--fs)); font-weight:600; color: var(--text); }
   .dropzone strong .dz-drag{ font-weight:400; color: var(--text-3); }
-  .dropzone > span{ font-size:13px; color: var(--text-3); line-height:1.45; }
+  .dropzone > span{ font-size:calc(13px * var(--fs)); color: var(--text-3); line-height:1.45; }
   .dz-drag{ display:none; }
   @media (hover: hover) and (pointer: fine){ .dz-drag{ display:inline; } }
 
@@ -160,12 +210,12 @@
   .filelist .thumb{
     width:40px; height:40px; border-radius:8px; background: var(--surface-2); border:1px solid var(--border);
     display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden;
-    font-size:10.5px; font-weight:700; letter-spacing:.03em; color: var(--text-2);
+    font-size:calc(10.5px * var(--fs)); font-weight:700; letter-spacing:.03em; color: var(--text-2);
   }
   .filelist .thumb img{ width:100%; height:100%; object-fit:cover; }
   .filelist .meta{ flex:1; min-width:0; }
-  .filelist .fname{ font-size:14.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .filelist .fsub{ font-size:12.5px; color: var(--text-3); margin-top:1px; }
+  .filelist .fname{ font-size:calc(14.5px * var(--fs)); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .filelist .fsub{ font-size:calc(12.5px * var(--fs)); color: var(--text-3); margin-top:1px; }
   .filelist .fsub.err{ color: var(--danger); }
   .filelist .actions{ display:flex; gap:2px; flex-shrink:0; }
 
@@ -181,9 +231,9 @@
   .iconbtn.lg:disabled{ background: var(--surface); border-color: var(--border); }
 
   /* ---------- Formularfelder ---------- */
-  .field-label{ display:block; font-size:13.5px; font-weight:600; color: var(--text); margin:18px 0 7px; }
+  .field-label{ display:block; font-size:calc(13.5px * var(--fs)); font-weight:600; color: var(--text); margin:18px 0 7px; }
   input[type=text], select{
-    width:100%; height:46px; padding:0 13px; font-size:16px; color: var(--text);
+    width:100%; height:46px; padding:0 13px; font-size:max(16px, calc(16px * var(--fs))); color: var(--text);
     background: var(--surface); border:1px solid var(--border-strong); border-radius: var(--r);
     outline:none; transition: border-color .15s, box-shadow .15s;
   }
@@ -203,11 +253,11 @@
   }
   .toggle-row + .toggle-row{ margin-top:-1px; border-top-left-radius:0; border-top-right-radius:0; }
   .toggle-row:has(+ .toggle-row){ border-bottom-left-radius:0; border-bottom-right-radius:0; }
-  .toggle-row > span{ font-size:14.5px; color: var(--text); line-height:1.35; }
-  .toggle-row small{ display:block; font-size:12.5px; color: var(--text-3); margin-top:3px; line-height:1.4; }
+  .toggle-row > span{ font-size:calc(14.5px * var(--fs)); color: var(--text); line-height:1.35; }
+  .toggle-row small{ display:block; font-size:calc(12.5px * var(--fs)); color: var(--text-3); margin-top:3px; line-height:1.4; }
   .switch{ position:relative; width:46px; height:28px; flex-shrink:0; }
   .switch input{ position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:pointer; z-index:1; }
-  .switch .track{ position:absolute; inset:0; background:#D4D8DE; border-radius:999px; transition: background-color .2s; }
+  .switch .track{ position:absolute; inset:0; background: var(--track); border-radius:999px; transition: background-color .2s; }
   .switch .knob{
     position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff;
     box-shadow: 0 1px 3px rgba(15,23,42,.25); transition: transform .2s; pointer-events:none;
@@ -220,7 +270,7 @@
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
     width:100%; min-height:48px; padding:12px 18px; margin-top:18px;
-    background: var(--primary); color:#fff; font-size:15.5px; font-weight:600; letter-spacing:-.005em;
+    background: var(--primary); color: var(--on-primary); font-size:calc(15.5px * var(--fs)); font-weight:600; letter-spacing:-.005em;
     border:1px solid var(--primary); border-radius: var(--r); cursor:pointer;
     box-shadow: var(--shadow-sm); transition: background-color .15s, border-color .15s, color .15s;
   }
@@ -230,13 +280,13 @@
   .btn.secondary:hover{ background: var(--surface-2); }
   .btn.teal{ background: var(--primary-50); color: var(--primary); border-color: var(--primary-100); box-shadow:none; }
   .btn.teal:hover{ background: var(--primary-100); }
-  .btn:disabled, .btn:disabled:hover{ background:#E8EBEF; border-color:#E8EBEF; color: var(--text-4); box-shadow:none; cursor:default; }
+  .btn:disabled, .btn:disabled:hover{ background: var(--disabled-bg); border-color: var(--disabled-bg); color: var(--text-4); box-shadow:none; cursor:default; }
   .btn.secondary:disabled, .btn.secondary:disabled:hover{ background: var(--surface); border-color: var(--border); color: var(--text-4); }
   .btn-row{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
-  .btn-row .btn{ margin-top:0; padding-left:10px; padding-right:10px; white-space:nowrap; font-size:15px; }
+  .btn-row .btn{ margin-top:0; padding-left:10px; padding-right:10px; white-space:nowrap; font-size:calc(15px * var(--fs)); }
   .btn-inline{ margin: 4px 0 2px; }
   .linkbtn{
-    background:none; border:none; padding:6px 2px; cursor:pointer; font-size:14px; font-weight:600;
+    background:none; border:none; padding:6px 2px; cursor:pointer; font-size:calc(14px * var(--fs)); font-weight:600;
     color: var(--primary); text-decoration:none;
   }
   .linkbtn:hover{ text-decoration:underline; text-underline-offset:3px; }
@@ -244,40 +294,40 @@
 
   /* ---------- Meldungen ---------- */
   .status{
-    display:none; margin-top:14px; padding:12px 14px; font-size:14px; line-height:1.5;
+    display:none; margin-top:14px; padding:12px 14px; font-size:calc(14px * var(--fs)); line-height:1.5;
     background: var(--surface); border:1px solid var(--border); border-radius: var(--r); color: var(--text-2);
   }
   .status.show{ display:block; }
-  .status.error{ background: var(--danger-50); border-color: var(--danger-border); color:#8C2413; }
-  .status.ok{ background: var(--success-50); border-color: var(--success-border); color:#14532D; }
-  .hint{ font-size:13px; color: var(--text-3); margin:8px 2px 0; line-height:1.5; }
+  .status.error{ background: var(--danger-50); border-color: var(--danger-border); color: var(--danger-text); }
+  .status.ok{ background: var(--success-50); border-color: var(--success-border); color: var(--success-text); }
+  .hint{ font-size:calc(13px * var(--fs)); color: var(--text-3); margin:8px 2px 0; line-height:1.5; }
   .hint.warn{ color: var(--danger); }
-  .empty-note{ font-size:14px; color: var(--text-3); text-align:center; padding:14px 0 2px; margin:0; }
+  .empty-note{ font-size:calc(14px * var(--fs)); color: var(--text-3); text-align:center; padding:14px 0 2px; margin:0; }
 
   /* ---------- Tab-Leiste ---------- */
   nav.tabbar{
     position:fixed; left:50%; bottom:0; transform:translateX(-50%); width:100%; max-width: var(--shell); z-index:10;
     display:flex; padding:6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(255,255,255,.94); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+    background: var(--tabbar-bg); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
     border-top:1px solid var(--border);
   }
   nav.tabbar button{
     flex:1; background:none; border:none; color: var(--text-3); cursor:pointer; border-radius:10px;
     display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px 4px;
-    font-size:11.5px; font-weight:500;
+    font-size:calc(11.5px * var(--fs)); font-weight:500;
   }
   nav.tabbar button.active{ color: var(--primary); font-weight:600; }
   nav.tabbar svg{ width:24px; height:24px; }
 
   /* ---------- Fußzeile ---------- */
-  .app-foot{ padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); text-align:center; font-size:12.5px; color: var(--text-4); }
+  .app-foot{ padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); text-align:center; font-size:calc(12.5px * var(--fs)); color: var(--text-4); }
   .app-foot nav{ display:flex; flex-wrap:wrap; justify-content:center; gap:0 16px; }
-  .app-foot .linkbtn{ font-size:13px; font-weight:500; color: var(--text-3); }
+  .app-foot .linkbtn{ font-size:calc(13px * var(--fs)); font-weight:500; color: var(--text-3); }
   .app-foot .ver{ margin-top:2px; }
 
   /* ---------- Bearbeiten: Werkzeugauswahl ---------- */
   .toolgroup{ margin-bottom:18px; }
-  .toolgroup-label{ font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color: var(--text-3); margin:0 0 8px 2px; }
+  .toolgroup-label{ font-size:calc(12px * var(--fs)); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color: var(--text-3); margin:0 0 8px 2px; }
   .toolgrid{ display:grid; gap:10px; }
   .toolgrid-wide{ grid-template-columns: 1fr 1fr; }
   .toolgrid-compact{ grid-template-columns: repeat(4, minmax(0,1fr)); }
@@ -291,13 +341,13 @@
     width:20px; height:20px; padding:8px; box-sizing:content-box; border-radius:10px; flex-shrink:0;
     background: var(--surface-2); color: var(--text-2); margin-bottom:8px; transition: background-color .15s, color .15s;
   }
-  .tool-name{ font-size:14.5px; font-weight:600; line-height:1.25; }
-  .tool-desc{ font-size:12.5px; color: var(--text-3); line-height:1.4; }
+  .tool-name{ font-size:calc(14.5px * var(--fs)); font-weight:600; line-height:1.25; }
+  .tool-desc{ font-size:calc(12.5px * var(--fs)); color: var(--text-3); line-height:1.4; }
   .toolgrid-compact .tool{ align-items:center; text-align:center; padding:12px 4px 11px; }
   .toolgrid-compact .tool svg{ margin-bottom:6px; }
-  .toolgrid-compact .tool-name{ font-size:12.5px; font-weight:500; hyphens:manual; -webkit-hyphens:manual; overflow-wrap:normal; word-break:normal; }
+  .toolgrid-compact .tool-name{ font-size:calc(12.5px * var(--fs)); font-weight:500; hyphens:manual; -webkit-hyphens:manual; overflow-wrap:normal; word-break:normal; }
   .tool.active{ border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
-  .tool.active svg{ background: var(--primary); color:#fff; }
+  .tool.active svg{ background: var(--primary); color: var(--on-primary); }
   .tool-divider{ height:1px; background: var(--border); margin: 4px 0 18px; }
   .sub-panel{ margin-top:18px; }
   .sub-panel > .seg-full:first-child{ margin-bottom:4px; }
@@ -309,20 +359,20 @@
   }
   .filebar .thumb{
     width:40px; height:40px; border-radius:8px; background: var(--danger-50); color: var(--danger);
-    display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700; letter-spacing:.03em; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:calc(10.5px * var(--fs)); font-weight:700; letter-spacing:.03em; flex-shrink:0;
   }
   .filebar .meta{ flex:1; min-width:0; }
-  .filebar .fname{ font-size:14.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .filebar .fsub{ font-size:12.5px; color: var(--text-3); }
+  .filebar .fname{ font-size:calc(14.5px * var(--fs)); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .filebar .fsub{ font-size:calc(12.5px * var(--fs)); color: var(--text-3); }
 
   /* Segment-Umschalter */
-  .seg-mini{ display:inline-flex; gap:2px; padding:3px; background:#E5E8EC; border-radius: var(--r); }
+  .seg-mini{ display:inline-flex; gap:2px; padding:3px; background: var(--seg-bg); border-radius: var(--r); }
   .seg-mini button{
     padding:7px 12px; min-height:36px; background:transparent; border:none; border-radius:8px; cursor:pointer;
-    font-size:14px; font-weight:500; color: var(--text-2); transition: background-color .15s, color .15s;
+    font-size:calc(14px * var(--fs)); font-weight:500; color: var(--text-2); transition: background-color .15s, color .15s;
   }
   .seg-mini button:hover{ color: var(--text); }
-  .seg-mini button.active{ background: var(--surface); color: var(--text); font-weight:600; box-shadow: 0 1px 2px rgba(15,23,42,.12), 0 0 0 .5px rgba(15,23,42,.05); }
+  .seg-mini button.active{ background: var(--seg-active); color: var(--text); font-weight:600; box-shadow: 0 1px 2px rgba(15,23,42,.12), 0 0 0 .5px rgba(15,23,42,.05); }
   .seg-full{ display:flex; width:100%; }
   .seg-full button{ flex:1; }
 
@@ -333,13 +383,13 @@
     margin:0 -16px; padding:10px 16px; border-bottom:1px solid var(--border);
   }
   .editor-bar{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
-  .pager{ display:flex; align-items:center; gap:6px; font-size:14px; font-weight:500; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .pager{ display:flex; align-items:center; gap:6px; font-size:calc(14px * var(--fs)); font-weight:500; color: var(--text-2); font-variant-numeric: tabular-nums; }
   .zoominfo{ min-width:48px; text-align:center; }
   #te-mode{ display:flex; width:100%; }
   #te-mode button{ flex:1; }
   .stage-wrap{
     position:relative; overflow-x:auto; overflow-y:hidden; min-height:160px; margin-top:12px; padding:12px;
-    background:#E2E5EA; border-radius: var(--r-lg);
+    background: var(--stage-bg); border-radius: var(--r-lg);
     -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
   }
   .stage{ position:relative; margin:0 auto; cursor:pointer; }
@@ -356,9 +406,9 @@
   .stage.mode-add .hit:not(.added){ opacity:.25; }
   .stage-loading{
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius: var(--r-lg);
-    font-size:14px; font-weight:500; color: var(--text-2); background: rgba(226,229,234,.82);
+    font-size:calc(14px * var(--fs)); font-weight:500; color: var(--text-2); background: var(--stage-veil);
   }
-  .edit-summary{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; font-size:14px; font-weight:500; color: var(--text-2); }
+  .edit-summary{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; font-size:calc(14px * var(--fs)); font-weight:500; color: var(--text-2); }
 
   /* ---------- Export ---------- */
   .formatgrid{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:8px; }
@@ -368,8 +418,8 @@
     transition: border-color .15s, background-color .15s;
   }
   .fmt:hover{ border-color: var(--border-strong); }
-  .fmt-ext{ font-weight:600; font-size:15px; letter-spacing:-.01em; }
-  .fmt-name{ font-size:12.5px; color: var(--text-3); }
+  .fmt-ext{ font-weight:600; font-size:calc(15px * var(--fs)); letter-spacing:-.01em; }
+  .fmt-name{ font-size:calc(12.5px * var(--fs)); color: var(--text-3); }
   .fmt.active{ border-color: var(--primary); background: var(--primary-50); box-shadow: 0 0 0 1px var(--primary); }
   .fmt.active .fmt-ext{ color: var(--primary); }
   #ex-fmt-hint{ margin-top:10px; }
@@ -387,29 +437,29 @@
   }
   @keyframes sheetIn{ from{ transform: translateY(24px); opacity:.6; } }
   @media (prefers-reduced-motion: reduce){ .sheet{ animation:none; } }
-  .sheet-handle{ width:36px; height:5px; border-radius:3px; background:#D4D8DE; margin:0 auto 10px; }
+  .sheet-handle{ width:36px; height:5px; border-radius:3px; background: var(--track); margin:0 auto 10px; }
   .sheet-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
-  .sheet-title{ font-size:18px; font-weight:700; letter-spacing:-.01em; margin:0; }
+  .sheet-title{ font-size:calc(18px * var(--fs)); font-weight:700; letter-spacing:-.01em; margin:0; }
   .sheet-head .sheet-cancel{ margin:0; padding:6px 0; }
-  .sheet-orig{ font-size:13px; color: var(--text-3); margin:0 0 10px; overflow-wrap:anywhere; }
+  .sheet-orig{ font-size:calc(13px * var(--fs)); color: var(--text-3); margin:0 0 10px; overflow-wrap:anywhere; }
   .sheet-preview{
     margin:0 0 12px; border:1px solid var(--border); border-radius: var(--r); background: var(--bg);
     overflow:hidden; display:flex; flex-direction:column; align-items:center; min-height:44px;
   }
   .sheet-preview canvas{ display:block; max-width:100%; }
   .sheet-preview-label{
-    align-self:stretch; padding:5px 10px; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase;
+    align-self:stretch; padding:5px 10px; font-size:calc(11px * var(--fs)); font-weight:600; letter-spacing:.05em; text-transform:uppercase;
     color: var(--text-3); background: var(--surface); border-bottom:1px solid var(--border);
   }
   .sheet textarea{
     width:100%; min-height:56px; resize:none; padding:11px 13px; display:block; outline:none;
-    font-size:16px; line-height:1.45; color: var(--text);
+    font-size:max(16px, calc(16px * var(--fs))); line-height:1.45; color: var(--text);
     border:1px solid var(--border-strong); border-radius: var(--r); background: var(--surface);
     transition: border-color .15s, box-shadow .15s;
   }
   .sheet textarea.nowrap{ white-space:pre; overflow-x:auto; }
-  .sheet input[type=text], .sheet input[type=number]{ font-size:16px; }
-  .wrap-row{ display:flex; align-items:center; gap:10px; margin:12px 0 0; font-size:14px; font-weight:500; color: var(--text); cursor:pointer; }
+  .sheet input[type=text], .sheet input[type=number]{ font-size:max(16px, calc(16px * var(--fs))); }
+  .wrap-row{ display:flex; align-items:center; gap:10px; margin:12px 0 0; font-size:calc(14px * var(--fs)); font-weight:500; color: var(--text); cursor:pointer; }
   .wrap-row input{ width:20px; height:20px; margin:0; accent-color: var(--primary); flex:none; }
   .sheet-actions{ display:grid; grid-template-columns: 1fr 1.4fr; gap:10px; margin-top:16px; }
   .sheet-actions.single{ grid-template-columns: 1fr; }
@@ -419,10 +469,10 @@
   .sheet-fmt{ margin-top:16px; border-top:1px solid var(--border); padding-top:4px; }
   .sheet-fmt > summary{
     cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding:10px 2px; font-size:14.5px; font-weight:600; color: var(--text);
+    padding:10px 2px; font-size:calc(14.5px * var(--fs)); font-weight:600; color: var(--text);
   }
   .sheet-fmt > summary::-webkit-details-marker{ display:none; }
-  .mini-label{ font-size:12px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color: var(--text-3); margin:14px 0 7px; }
+  .mini-label{ font-size:calc(12px * var(--fs)); font-weight:600; letter-spacing:.05em; text-transform:uppercase; color: var(--text-3); margin:14px 0 7px; }
   .sheet-grid{ display:grid; grid-template-columns: 1fr auto; gap:12px; align-items:end; }
   .stepper{ display:flex; height:44px; border:1px solid var(--border-strong); border-radius: var(--r); overflow:hidden; background: var(--surface); }
   .stepper button{ width:44px; border:none; background: var(--surface-2); color: var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
@@ -435,7 +485,7 @@
   .chip-row{ display:flex; gap:6px; }
   .chip{
     width:44px; height:44px; border:1px solid var(--border-strong); border-radius: var(--r); background: var(--surface);
-    font-size:16px; color: var(--text); cursor:pointer; transition: background-color .15s, border-color .15s, color .15s;
+    font-size:max(16px, calc(16px * var(--fs))); color: var(--text); cursor:pointer; transition: background-color .15s, border-color .15s, color .15s;
   }
   .chip[aria-pressed="true"]{ background: var(--primary-50); color: var(--primary); border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
   .swatches{ display:flex; flex-wrap:wrap; gap:10px; }
@@ -445,12 +495,12 @@
   }
   .swatch.active{ box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
   .swatch[data-color="detected"]::after{
-    content:"auto"; position:absolute; inset:auto 0 0 0; font-size:8px; font-weight:700; text-align:center;
+    content:"auto"; position:absolute; inset:auto 0 0 0; font-size:calc(8px * var(--fs)); font-weight:700; text-align:center;
     color:#fff; background: rgba(15,23,42,.7); line-height:11px;
   }
   .swatch-custom{ background: conic-gradient(#ef4444, #f59e0b, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444); display:inline-block; }
   .swatch-custom input{ position:absolute; inset:0; opacity:0; width:100%; height:100%; border:none; padding:0; cursor:pointer; }
-  @media (max-height: 560px){ .sheet{ padding-top:6px; } .sheet textarea{ font-size:16px; } }
+  @media (max-height: 560px){ .sheet{ padding-top:6px; } .sheet textarea{ font-size:max(16px, calc(16px * var(--fs))); } }
 
   /* ---------- Scannen ---------- */
   .scanqueue{ display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-top:14px; }
@@ -461,12 +511,12 @@
   .scanqueue .item img{ width:100%; height:100%; object-fit:cover; display:block; }
   .scanqueue .item .num{
     position:absolute; top:6px; left:6px; min-width:22px; height:22px; padding:0 7px; border-radius:999px;
-    background: rgba(15,23,42,.78); color:#fff; font-size:12px; font-weight:600;
+    background: rgba(15,23,42,.78); color:#fff; font-size:calc(12px * var(--fs)); font-weight:600;
     display:flex; align-items:center; justify-content:center;
   }
   .scanqueue .item .rm, .scanqueue .item .mv{
     position:absolute; width:30px; height:30px; border-radius:50%; border:none; padding:0; cursor:pointer;
-    background: rgba(255,255,255,.96); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.28);
+    background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.28);
     display:flex; align-items:center; justify-content:center;
   }
   .scanqueue .item svg{ width:16px; height:16px; }
@@ -483,13 +533,13 @@
   }
   .toast{
     pointer-events:auto; display:flex; align-items:center; gap:10px; padding:10px 6px 10px 14px;
-    background:#111827; color:#F9FAFB; border-radius:12px; font-size:14px; line-height:1.4;
+    background: var(--toast-bg); color:#F9FAFB; border-radius:12px; font-size:calc(14px * var(--fs)); line-height:1.4;
     box-shadow: var(--shadow-lg); animation: toastIn .2s ease-out;
   }
   .toast::before{ content:""; width:8px; height:8px; border-radius:50%; background:#34D399; flex-shrink:0; }
   .toast.error::before{ background:#F87171; }
   .toast span{ flex:1; }
-  .toast button{ background:none; border:none; color:#93B4FF; font-weight:600; font-size:14px; cursor:pointer; padding:6px; white-space:nowrap; border-radius:8px; }
+  .toast button{ background:none; border:none; color:#93B4FF; font-weight:600; font-size:calc(14px * var(--fs)); cursor:pointer; padding:6px; white-space:nowrap; border-radius:8px; }
   .toast .x{ color: rgba(249,250,251,.55); display:flex; }
   .toast .x svg{ width:16px; height:16px; }
   @keyframes toastIn{ from{ transform: translateY(8px); opacity:0; } }
@@ -504,50 +554,50 @@
   }
   .overlay-back{
     display:inline-flex; align-items:center; gap:2px; background:none; border:none; color:#fff; cursor:pointer;
-    font-size:15px; font-weight:500; padding:8px 10px 8px 4px; border-radius:10px;
+    font-size:calc(15px * var(--fs)); font-weight:500; padding:8px 10px 8px 4px; border-radius:10px;
   }
   .overlay-back svg{ width:22px; height:22px; }
   .overlay-back:hover{ background: rgba(255,255,255,.08); }
-  .overlay-title{ margin:0 0 0 4px; font-size:17px; font-weight:600; }
+  .overlay-title{ margin:0 0 0 4px; font-size:calc(17px * var(--fs)); font-weight:600; }
   .overlay-body{ flex:1; overflow-y:auto; padding:16px 16px calc(28px + env(safe-area-inset-bottom)); overscroll-behavior:contain; }
   .card{
     background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg);
     padding:16px; margin-bottom:12px; box-shadow: var(--shadow-sm);
   }
-  .card-title{ font-size:15px; font-weight:600; margin:0 0 10px; }
+  .card-title{ font-size:calc(15px * var(--fs)); font-weight:600; margin:0 0 10px; }
   .about-head{ display:flex; align-items:center; gap:12px; }
   .about-head img{ border-radius:12px; }
-  .about-name{ margin:0; font-size:18px; font-weight:700; letter-spacing:-.01em; }
-  .about-ver{ margin:2px 0 0; font-size:13px; color: var(--text-3); }
+  .about-name{ margin:0; font-size:calc(18px * var(--fs)); font-weight:700; letter-spacing:-.01em; }
+  .about-ver{ margin:2px 0 0; font-size:calc(13px * var(--fs)); color: var(--text-3); }
   .statuslist{ list-style:none; margin:16px 0 0; padding:0; border-top:1px solid var(--border); }
-  .statuslist li{ display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .statuslist li{ display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); font-size:calc(14px * var(--fs)); }
   .statuslist li span:nth-child(2){ flex:1; }
-  .statuslist li b{ font-weight:500; font-size:13.5px; color: var(--text-2); text-align:right; }
+  .statuslist li b{ font-weight:500; font-size:calc(13.5px * var(--fs)); color: var(--text-2); text-align:right; }
   .statuslist .sdot{ width:8px; height:8px; border-radius:50%; background: var(--text-4); flex-shrink:0; }
   .statuslist li.ok .sdot{ background:#16A34A; }
   .statuslist li.busy .sdot{ background:#F59E0B; }
   .statuslist li.bad .sdot{ background: var(--danger); }
   .checklist{ list-style:none; margin:0; padding:0; }
-  .checklist li{ position:relative; padding:5px 0 5px 26px; font-size:14px; line-height:1.5; color: var(--text-2); }
+  .checklist li{ position:relative; padding:5px 0 5px 26px; font-size:calc(14px * var(--fs)); line-height:1.5; color: var(--text-2); }
   .checklist li::before{
     content:""; position:absolute; left:3px; top:10px; width:11px; height:6px;
     border-left:2px solid var(--success); border-bottom:2px solid var(--success); transform: rotate(-45deg);
   }
   details.legal{ padding:0; }
   details.legal > summary{
-    cursor:pointer; list-style:none; padding:15px 16px; font-size:15px; font-weight:600;
+    cursor:pointer; list-style:none; padding:15px 16px; font-size:calc(15px * var(--fs)); font-weight:600;
     display:flex; align-items:center; justify-content:space-between; gap:8px;
   }
   details.legal > summary::-webkit-details-marker{ display:none; }
   details.legal > summary::after{ color: var(--text-3); }
-  .legal-body{ padding:0 16px 16px; font-size:14px; line-height:1.6; color: var(--text-2); }
-  .legal-body h3{ font-size:14px; font-weight:600; color: var(--text); margin:16px 0 4px; }
+  .legal-body{ padding:0 16px 16px; font-size:calc(14px * var(--fs)); line-height:1.6; color: var(--text-2); }
+  .legal-body h3{ font-size:calc(14px * var(--fs)); font-weight:600; color: var(--text); margin:16px 0 4px; }
   .legal-body h3:first-child{ margin-top:4px; }
   .legal-body p{ margin:0 0 8px; }
   .legal-body ul{ margin:0 0 8px; padding-left:18px; }
   .legal-body a{ color: var(--primary); }
-  .legal-body .muted{ color: var(--text-3); font-size:12.5px; }
-  .warnbox{ background: var(--warning-50); color:#6B4205; border:1px solid var(--warning-border); border-radius: var(--r); padding:12px 14px; font-size:13.5px; }
+  .legal-body .muted{ color: var(--text-3); font-size:calc(12.5px * var(--fs)); }
+  .warnbox{ background: var(--warning-50); color: var(--warning-text); border:1px solid var(--warning-border); border-radius: var(--r); padding:12px 14px; font-size:calc(13.5px * var(--fs)); }
   .lic{ list-style:none; padding:0 !important; }
   .lic li{ padding:9px 0; border-bottom:1px solid var(--border); }
   .lic li:last-child{ border-bottom:none; }
@@ -556,9 +606,9 @@
   /* ---------- Markdown-Konverter ---------- */
   .md-open{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
   .md-open-btn{ width:auto; margin:0; padding:10px 18px; }
-  .md-open-types{ font-size:12.5px; color: var(--text-3); }
+  .md-open-types{ font-size:calc(12.5px * var(--fs)); color: var(--text-3); }
   .md-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:16px 0 8px; }
-  .md-stats{ font-size:12px; color: var(--text-3); font-variant-numeric: tabular-nums; text-align:right; }
+  .md-stats{ font-size:calc(12px * var(--fs)); color: var(--text-3); font-variant-numeric: tabular-nums; text-align:right; }
   .md-toolbar{
     display:grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap:2px; padding:4px;
     background: var(--surface-2); border:1px solid var(--border-strong); border-bottom-color: var(--border);
@@ -567,7 +617,7 @@
   @media (max-width: 470px){ .md-toolbar{ grid-template-columns: repeat(6, minmax(0,1fr)); } }
   .md-toolbar button{
     width:100%; height:38px; border:none; border-radius: var(--r-sm); cursor:pointer; padding:0;
-    background:transparent; color: var(--text-2); font:15px/1 'Inter', system-ui, sans-serif;
+    background:transparent; color: var(--text-2); font:calc(15px * var(--fs))/1 'Inter', system-ui, sans-serif;
     display:flex; align-items:center; justify-content:center;
   }
   .md-toolbar button svg{ width:19px; height:19px; }
@@ -576,12 +626,12 @@
   .md-text{
     display:block; width:100%; min-height: 48vh; resize: vertical; margin:0;
     padding:12px 14px; border:1px solid var(--border-strong); border-top:none; border-radius:0 0 var(--r) var(--r);
-    background: var(--surface); color: var(--text); font:16px/1.55 'Inter', system-ui, sans-serif; tab-size:4;
+    background: var(--surface); color: var(--text); font:max(16px, calc(16px * var(--fs)))/1.55 'Inter', system-ui, sans-serif; tab-size:4;
   }
   .md-text:focus{ outline:none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
   .md-preview{
     background: var(--surface); border:1px solid var(--border); border-radius: var(--r); padding:18px 18px 8px;
-    min-height: 30vh; color: var(--text); font:15px/1.6 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 30vh; color: var(--text); font:calc(15px * var(--fs))/1.6 'Inter', system-ui, -apple-system, sans-serif;
     overflow-wrap:break-word; box-shadow: var(--shadow-sm);
   }
   .md-preview > :first-child{ margin-top:0; }
@@ -604,7 +654,7 @@
   .md-preview table{ border-collapse:collapse; width:auto; min-width:100%; font-size:.92em; }
   .md-preview th, .md-preview td{ border:1px solid var(--border-strong); padding:5px 8px; text-align:left; vertical-align:top; overflow-wrap:normal; word-break:normal; }
   .md-preview th{ background: var(--surface-2); }
-  .md-preview tbody tr:nth-child(even) td{ background:#FAFBFC; }
+  .md-preview tbody tr:nth-child(even) td{ background: var(--zebra); }
   .md-preview .md-img{ display:inline-block; padding:1px 6px; border:1px dashed var(--border-strong); border-radius:4px; color: var(--text-3); font-size:.88em; font-style:italic; }
   .md-preview .md-empty{ color: var(--text-3); font-style:italic; }
   .md-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; }
@@ -613,7 +663,65 @@
   .formatgrid-4 .fmt{ padding-left:8px; padding-right:8px; }
   #md-fmt-hint{ margin-top:10px; }
   .fmt.fmt-wide{ grid-column: 1 / -1; flex-direction:row; align-items:baseline; gap:8px; }
+
+  /* ---------- Einstellungen ---------- */
+  .set-group{ font-size:calc(12px * var(--fs)); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color: var(--text-3); margin:22px 4px 8px; }
+  .set-group:first-child{ margin-top:4px; }
+  .card .hint{ margin-left:0; margin-right:0; }
+  .set-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 0; border-top:1px solid var(--border); }
+  .set-row:first-child, .card-title + .set-row{ border-top:none; padding-top:0; }
+  .set-row > span{ font-size:calc(14.5px * var(--fs)); color: var(--text); line-height:1.35; }
+  .set-row small{ display:block; font-size:calc(12.5px * var(--fs)); color: var(--text-3); margin-top:3px; line-height:1.4; }
+  .set-block{ padding-top:12px; margin-top:12px; border-top:1px solid var(--border); }
+  .set-block > .card-title{ margin-bottom:8px; }
+  .font-steps button{ font-weight:600; line-height:1; color: var(--text); }
+  .font-steps button[data-v="0.9"]{ font-size:calc(12px * var(--fs)); } .font-steps button[data-v="1"]{ font-size:calc(14px * var(--fs)); }
+  .font-steps button[data-v="1.12"]{ font-size:calc(16.5px * var(--fs)); } .font-steps button[data-v="1.25"]{ font-size:calc(19px * var(--fs)); }
+  .font-sample{ margin:12px 0 0; padding:12px 14px; background: var(--surface-2); border:1px solid var(--border); border-radius: var(--r); color: var(--text-2); font-size:calc(14.5px * var(--fs)); line-height:1.5; }
+  .set-actions{ display:grid; gap:10px; margin-top:12px; }
+  .set-actions .btn{ margin-top:0; }
+  .btn.secondary.danger{ color: var(--danger); }
+  .set-links{ padding-top:4px; padding-bottom:4px; }
+  .set-link{
+    display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px; padding:13px 0;
+    background:none; border:none; border-top:1px solid var(--border); color: var(--text); font-size:calc(15px * var(--fs)); cursor:pointer; text-align:left;
+  }
+  .set-link:first-child{ border-top:none; }
+  .set-link svg{ width:18px; height:18px; color: var(--text-4); flex-shrink:0; }
+  .set-ver{ text-align:center; font-size:calc(12.5px * var(--fs)); color: var(--text-4); margin:16px 0 0; }
+
+  /* ---------- Weißer Rand um Fotos ---------- */
+  .margin-ctl{ margin-top:12px; padding:12px 14px; background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); }
+  .card .margin-ctl{ padding:12px 0 0; background:none; border:none; border-top:1px solid var(--border); border-radius:0; }
+  .margin-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:calc(14.5px * var(--fs)); color: var(--text); }
+  .margin-head label{ font-weight:500; }
+  .margin-head output{ font-weight:600; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .margin-row{ display:flex; align-items:center; gap:16px; margin-top:6px; }
+  .margin-row input[type=range]{ flex:1; min-width:0; height:32px; margin:0; accent-color: var(--primary); cursor:pointer; }
+  .margin-scale{ display:flex; justify-content:space-between; font-size:calc(11.5px * var(--fs)); color: var(--text-4); margin-top:-2px; padding-right:62px; }
+  .page-mini{
+    position:relative; width:46px; height:65px; flex-shrink:0; background:#fff;
+    border:1px solid var(--border-strong); border-radius:3px; box-shadow: var(--shadow-sm);
+  }
+  .page-mini span{ position:absolute; inset:2px; border-radius:1px; background: linear-gradient(135deg, #A9C1EE, #4C78D0); transition: inset .12s; }
+  @media (prefers-reduced-motion: reduce){ .page-mini span{ transition:none; } }
 </style>
+<script>
+/* Design und Schriftgröße vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
+(function(){
+  try {
+    var s = JSON.parse(localStorage.getItem('pdfconvert:einstellungen') || '{}'), r = document.documentElement, f = 1;
+    if (s.theme === 'light' || s.theme === 'dark') r.setAttribute('data-theme', s.theme);
+    if (s.fontAuto === false) f = +s.fontScale || 1;
+    else if (/iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      var e = document.createElement('span'); e.style.font = '-apple-system-body'; r.appendChild(e);
+      var px = parseFloat(getComputedStyle(e).fontSize); r.removeChild(e);
+      if (px > 0) f = Math.min(1.35, Math.max(0.85, px / 17));
+    }
+    r.style.setProperty('--fs', f);
+  } catch (e) { /* ohne Speicher: Standard */ }
+})();
+</script>
 </head>
 <body>
 <div class="shell">
@@ -624,7 +732,7 @@
       <h1 class="wordmark">PDFConvert<span class="tld">.net</span></h1>
       <div class="hdr-actions">
         <span class="net-chip" id="net-chip" hidden>Offline</span>
-        <button type="button" class="hdr-btn" id="info-open" aria-label="Info, Datenschutz und Impressum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+        <button type="button" class="hdr-btn" id="settings-open" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
     </div>
   </header>
@@ -659,6 +767,14 @@
           <button type="button" data-mode="full">Vollbild</button>
         </div>
         <p class="hint" id="convert-imgmode-hint"></p>
+        <div class="margin-ctl" id="convert-margin">
+          <div class="margin-head"><label for="convert-margin-range">Weißer Rand</label><output id="convert-margin-val" for="convert-margin-range">8 mm</output></div>
+          <div class="margin-row">
+            <input type="range" id="convert-margin-range" min="0" max="30" step="1" value="8" aria-label="Breite des weißen Rands in Millimetern">
+            <div class="page-mini" aria-hidden="true"><span></span></div>
+          </div>
+          <div class="margin-scale" aria-hidden="true"><span>kein Rand</span><span>3 cm</span></div>
+        </div>
       </div>
 
       <div class="toggle-row">
@@ -1059,6 +1175,14 @@
         <button type="button" data-mode="full">Vollbild</button>
       </div>
       <p class="hint" id="scan-imgmode-hint"></p>
+      <div class="margin-ctl" id="scan-margin">
+        <div class="margin-head"><label for="scan-margin-range">Weißer Rand</label><output id="scan-margin-val" for="scan-margin-range">8 mm</output></div>
+        <div class="margin-row">
+          <input type="range" id="scan-margin-range" min="0" max="30" step="1" value="8" aria-label="Breite des weißen Rands in Millimetern">
+          <div class="page-mini" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="margin-scale" aria-hidden="true"><span>kein Rand</span><span>3 cm</span></div>
+      </div>
 
       <div class="toggle-row">
         <span>Scan-Optimierung (Kontrast, s/w)</span>
@@ -1118,6 +1242,114 @@
       Scannen
     </button>
   </nav>
+</div>
+
+<!-- ================= EINSTELLUNGEN ================= -->
+<div class="overlay" id="settings" hidden>
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="overlay-bar">
+      <button type="button" class="overlay-back" id="settings-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Zurück</button>
+      <p class="overlay-title" id="settings-title">Einstellungen</p>
+    </div>
+    <div class="overlay-body">
+      <p class="set-group">Darstellung</p>
+      <div class="card">
+        <p class="card-title">Erscheinungsbild</p>
+        <div class="seg-mini seg-full" id="set-theme" role="group" aria-label="Erscheinungsbild">
+          <button type="button" data-v="system">Automatisch</button>
+          <button type="button" data-v="light">Hell</button>
+          <button type="button" data-v="dark">Dunkel</button>
+        </div>
+        <p class="hint" id="set-theme-hint"></p>
+        <div class="set-block">
+          <p class="card-title">Schriftgröße</p>
+          <div class="set-row">
+            <span>Wie auf dem Gerät<small id="set-font-auto-hint"></small></span>
+            <label class="switch"><input type="checkbox" id="set-font-auto"><span class="track"></span><span class="knob"></span></label>
+          </div>
+          <div id="set-font-manual">
+            <div class="seg-mini seg-full font-steps" id="set-font" role="group" aria-label="Schriftgröße">
+              <button type="button" data-v="0.9" aria-label="Klein">A</button>
+              <button type="button" data-v="1" aria-label="Normal">A</button>
+              <button type="button" data-v="1.12" aria-label="Groß">A</button>
+              <button type="button" data-v="1.25" aria-label="Sehr groß">A</button>
+            </div>
+          </div>
+          <p class="font-sample">So groß erscheint Text in der App. Dokumente, die du erstellst, bleiben davon unberührt.</p>
+        </div>
+      </div>
+
+      <p class="set-group">Beim Öffnen</p>
+      <div class="card">
+        <label class="card-title" for="set-start" style="display:block">Startbereich</label>
+        <select id="set-start">
+          <option value="convert">Umwandeln</option>
+          <option value="edit">Bearbeiten</option>
+          <option value="md">Markdown</option>
+          <option value="scan">Scannen</option>
+          <option value="last">Zuletzt genutzter Bereich</option>
+        </select>
+      </div>
+
+      <p class="set-group">Standardwerte</p>
+      <div class="card">
+        <p class="card-title">Fotos als PDF</p>
+        <div class="seg-mini seg-full" id="set-imgmode" role="group" aria-label="Seitenformat für Fotos">
+          <button type="button" data-mode="a4">A4 mit weißem Rand</button>
+          <button type="button" data-mode="full">Vollbild</button>
+        </div>
+        <p class="hint" id="set-imgmode-hint"></p>
+        <div class="margin-ctl" id="set-margin">
+          <div class="margin-head"><label for="set-margin-range">Weißer Rand</label><output id="set-margin-val" for="set-margin-range">8 mm</output></div>
+          <div class="margin-row">
+            <input type="range" id="set-margin-range" min="0" max="30" step="1" value="8" aria-label="Breite des weißen Rands in Millimetern">
+            <div class="page-mini" aria-hidden="true"><span></span></div>
+          </div>
+          <div class="margin-scale" aria-hidden="true"><span>kein Rand</span><span>3 cm</span></div>
+        </div>
+        <div class="set-block">
+          <div class="set-row">
+            <span>Mehrere Dateien zu einer PDF zusammenfügen<small>Gilt im Bereich „Umwandeln“.</small></span>
+            <label class="switch"><input type="checkbox" id="set-merge"><span class="track"></span><span class="knob"></span></label>
+          </div>
+          <div class="set-row">
+            <span>Text beim Scannen erkennen<small>Gescannte PDFs werden durchsuchbar.</small></span>
+            <label class="switch"><input type="checkbox" id="set-scanocr"><span class="track"></span><span class="knob"></span></label>
+          </div>
+        </div>
+        <div class="set-block">
+          <p class="card-title">Markdown als PDF</p>
+          <div class="seg-mini seg-full" id="set-mdfamily" role="group" aria-label="Schrift für Markdown-PDFs">
+            <button type="button" data-v="sans" style="font-family:Helvetica,Arial,sans-serif">Helvetica</button>
+            <button type="button" data-v="serif" style="font-family:'Times New Roman',Times,serif">Times</button>
+          </div>
+          <div class="set-row" style="margin-top:10px">
+            <span>Seitenzahlen</span>
+            <label class="switch"><input type="checkbox" id="set-mdpages"><span class="track"></span><span class="knob"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <p class="set-group">Daten auf diesem Gerät</p>
+      <div class="card">
+        <p class="hint" style="margin-top:0">Einstellungen und dein Markdown-Entwurf werden nur auf diesem Gerät gespeichert – nichts davon verlässt es.</p>
+        <div class="set-actions">
+          <button type="button" class="btn secondary" id="set-clear-draft">Markdown-Entwurf löschen</button>
+          <button type="button" class="btn secondary danger" id="set-reset">Alle Einstellungen zurücksetzen</button>
+        </div>
+        <div class="status" id="set-status"></div>
+      </div>
+
+      <p class="set-group">Info</p>
+      <div class="card set-links">
+        <button type="button" class="set-link" data-info="about">Über die App, Offline-Status und Updates<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="set-link" data-info="privacy">Datenschutz<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="set-link" data-info="imprint">Impressum<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="set-link" data-info="licenses">Open-Source-Lizenzen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <p class="set-ver">PDFConvert.net · Version <span class="app-version"></span></p>
+    </div>
+  </div>
 </div>
 
 <!-- ================= INFO & RECHTLICHES ================= -->
@@ -1248,12 +1480,61 @@
 /* ============================================================
    APP-RAHMEN: Version, Hinweise, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '2.2.0';           // gleicher Wert wie in sw.js
+const APP_VERSION = '2.3.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PDFCONVERT_CONFIG || {};
 document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
 
 function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) { /* privater Modus */ } }
+/* ---------- Einstellungen (werden nur auf diesem Gerät gespeichert) ---------- */
+const SETTINGS_KEY = 'pdfconvert:einstellungen';
+const SETTINGS_DEFAULT = {
+  theme: 'system', fontAuto: true, fontScale: 1, start: 'convert',
+  photoMode: 'a4', photoMargin: 8, merge: true, scanOcr: true, mdFamily: 'sans', mdPageNumbers: true
+};
+const Settings = (() => {
+  let s = Object.assign({}, SETTINGS_DEFAULT);
+  const saved = lsGet(SETTINGS_KEY);
+  if (saved) { try { Object.assign(s, JSON.parse(saved)); } catch (e) { /* beschädigt: Standard */ } }
+  else if (lsGet('pdfconvert:bildformat-umwandeln') === 'full' || lsGet('pdfconvert:bildformat-scan') === 'full') s.photoMode = 'full';
+  const subs = [];
+  const save = () => lsSet(SETTINGS_KEY, JSON.stringify(s));
+  return {
+    get: k => s[k],
+    set(k, v){ if (s[k] === v) return; s[k] = v; save(); subs.forEach(f => f(k, v)); },
+    reset(){ s = Object.assign({}, SETTINGS_DEFAULT); save(); Object.keys(s).forEach(k => subs.forEach(f => f(k, s[k]))); },
+    on(f){ subs.push(f); }
+  };
+})();
+const isAppleMobile = () => /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Textgröße aus den iPhone-/iPad-Einstellungen (Dynamic Type); andere Geräte: 100 %
+function deviceFontScale(){
+  if (!isAppleMobile()) return 1;
+  try {
+    const e = document.createElement('span');
+    e.style.font = '-apple-system-body';
+    document.documentElement.appendChild(e);
+    const px = parseFloat(getComputedStyle(e).fontSize);
+    e.remove();
+    return px > 0 ? Math.min(1.35, Math.max(0.85, px / 17)) : 1;
+  } catch (e) { return 1; }
+}
+const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+const isDarkNow = () => Settings.get('theme') === 'dark' || (Settings.get('theme') === 'system' && !!(darkQuery && darkQuery.matches));
+function applyAppearance(){
+  const r = document.documentElement, t = Settings.get('theme');
+  if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme');
+  r.style.setProperty('--fs', String(Settings.get('fontAuto') ? deviceFontScale() : (+Settings.get('fontScale') || 1)));
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.content = isDarkNow() ? '#0F1626' : '#0F172A';
+}
+Settings.on(k => { if (k === 'theme' || k === 'fontAuto' || k === 'fontScale') applyAppearance(); });
+if (darkQuery) {
+  const onSystemTheme = () => { applyAppearance(); window.dispatchEvent(new Event('pdfconvert:theme')); };
+  if (darkQuery.addEventListener) darkQuery.addEventListener('change', onSystemTheme); else darkQuery.addListener(onSystemTheme);
+}
+applyAppearance();
+
 function escHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 /* ---------- Hinweise (Toasts) ---------- */
@@ -1466,11 +1747,99 @@ function closeInfo(){
   if (history.state && history.state.pdfInfo) history.back(); else hideInfo();
 }
 window.addEventListener('popstate', () => { if (!infoEl.hidden) hideInfo(); });
-document.getElementById('info-open').addEventListener('click', () => openInfo('about'));
 document.getElementById('info-close').addEventListener('click', closeInfo);
 infoEl.addEventListener('click', e => { if (e.target === infoEl) closeInfo(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !infoEl.hidden) closeInfo(); });
 document.querySelectorAll('[data-info]').forEach(b => b.addEventListener('click', () => openInfo(b.dataset.info)));
+
+/* ---------- Einstellungsfenster ---------- */
+const settingsEl = document.getElementById('settings');
+(() => {
+  const $ = id => document.getElementById(id);
+  const segActive = (id, v, attr = 'v') => document.querySelectorAll('#' + id + ' button').forEach(b => {
+    const on = b.dataset[attr] === String(v);
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const pct = f => Math.round(f * 100) + ' %';
+  function render(){
+    const t = Settings.get('theme');
+    segActive('set-theme', t);
+    $('set-theme-hint').textContent = t === 'system'
+      ? `Folgt der Einstellung deines Geräts – gerade ${darkQuery && darkQuery.matches ? 'dunkel' : 'hell'}.`
+      : t === 'dark' ? 'Die App bleibt immer dunkel.' : 'Die App bleibt immer hell.';
+    const auto = !!Settings.get('fontAuto');
+    $('set-font-auto').checked = auto;
+    $('set-font-manual').hidden = auto;
+    $('set-font-auto-hint').textContent = isAppleMobile()
+      ? `Übernimmt die Textgröße aus den Einstellungen deines Geräts (gerade ${pct(deviceFontScale())}).`
+      : 'Nutzt die Standardgröße deines Browsers.';
+    segActive('set-font', Settings.get('fontScale'));
+    $('set-start').value = Settings.get('start');
+    $('set-merge').checked = !!Settings.get('merge');
+    $('set-scanocr').checked = !!Settings.get('scanOcr');
+    segActive('set-mdfamily', Settings.get('mdFamily'));
+    $('set-mdpages').checked = !!Settings.get('mdPageNumbers');
+  }
+  document.querySelectorAll('#set-theme button').forEach(b => b.addEventListener('click', () => Settings.set('theme', b.dataset.v)));
+  $('set-font-auto').addEventListener('change', e => {
+    if (!e.target.checked && Settings.get('fontAuto')) Settings.set('fontScale', [0.9, 1, 1.12, 1.25].reduce((a, v) => Math.abs(v - deviceFontScale()) < Math.abs(a - deviceFontScale()) ? v : a, 1));
+    Settings.set('fontAuto', e.target.checked);
+  });
+  document.querySelectorAll('#set-font button').forEach(b => b.addEventListener('click', () => Settings.set('fontScale', +b.dataset.v)));
+  $('set-start').addEventListener('change', e => Settings.set('start', e.target.value));
+  $('set-merge').addEventListener('change', e => Settings.set('merge', e.target.checked));
+  $('set-scanocr').addEventListener('change', e => Settings.set('scanOcr', e.target.checked));
+  document.querySelectorAll('#set-mdfamily button').forEach(b => b.addEventListener('click', () => Settings.set('mdFamily', b.dataset.v)));
+  $('set-mdpages').addEventListener('change', e => Settings.set('mdPageNumbers', e.target.checked));
+  setupImageMode('set');
+  Settings.on(render);
+  window.addEventListener('pdfconvert:theme', render);
+
+  $('set-clear-draft').addEventListener('click', () => {
+    if (!confirm('Den Markdown-Entwurf auf diesem Gerät löschen?')) return;
+    const ta = $('md-text');
+    if (ta) { ta.value = ''; ta.dispatchEvent(new Event('input')); }
+    try { localStorage.removeItem('pdfconvert:markdown-entwurf'); } catch (e) { /* ohne Speicher */ }
+    showStatus($('set-status'), 'Der Markdown-Entwurf wurde gelöscht.', 'ok');
+  });
+  $('set-reset').addEventListener('click', () => {
+    if (!confirm('Alle Einstellungen auf die Standardwerte zurücksetzen?')) return;
+    Settings.reset();
+    showStatus($('set-status'), 'Alle Einstellungen wurden zurückgesetzt.', 'ok');
+  });
+
+  function openSettings(){
+    if (settingsEl.hidden) {
+      settingsEl.hidden = false;
+      document.body.style.overflow = 'hidden';
+      try { history.pushState({ pdfSettings: true }, '', '#einstellungen'); } catch (e) { /* egal */ }
+    }
+    $('set-status').className = 'status';
+    render();
+    settingsEl.querySelector('.overlay-body').scrollTop = 0;
+    $('settings-close').focus({ preventScroll: true });
+  }
+  function hideSettings(){
+    settingsEl.hidden = true;
+    if (infoEl.hidden) document.body.style.overflow = '';
+  }
+  function closeSettings(){
+    if (history.state && history.state.pdfSettings) history.back(); else hideSettings();
+  }
+  $('settings-open').addEventListener('click', openSettings);
+  $('settings-close').addEventListener('click', closeSettings);
+  window.addEventListener('popstate', () => {
+    if (settingsEl.hidden) return;
+    if (history.state && history.state.pdfSettings) document.body.style.overflow = 'hidden';   // Info geschlossen, Einstellungen bleiben
+    else if (infoEl.hidden) hideSettings();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !settingsEl.hidden && infoEl.hidden) closeSettings(); });
+  if (location.hash === '#einstellungen') {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
+    openSettings();
+  }
+})();
 
 (function renderLegal(){
   const a = CONFIG.anbieter || {};
@@ -1502,7 +1871,7 @@ document.querySelectorAll('[data-info]').forEach(b => b.addEventListener('click'
     '<h3>2. Verarbeitung deiner Dateien</h3><p>Alle Funktionen – Umwandeln, Bearbeiten, Exportieren, Scannen und Texterkennung – laufen ausschließlich lokal in deinem Browser. Die Inhalte deiner Dateien werden zu keinem Zeitpunkt an uns oder an Dritte übertragen und von uns nicht gespeichert. Sie befinden sich nur während der Bearbeitung im Arbeitsspeicher deines Geräts.</p>' +
     '<h3>3. Bereitstellung der App (Server-Logdateien)</h3><p>Die App wird über ' + hostName + (host.anbieter ? ' (' + escHtml(host.anbieter) + ')' : '') + ' ausgeliefert. Beim Abruf verarbeitet der Hosting-Anbieter technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, abgerufene Datei, übertragene Datenmenge, Browser und Betriebssystem sowie ggf. die zuvor besuchte Seite. Dies dient der Auslieferung und der Sicherheit des Angebots (Art. 6 Abs. 1 lit. f DSGVO). Werden dabei Daten in die USA übermittelt, geschieht dies auf Grundlage des Angemessenheitsbeschlusses zum EU-US Data Privacy Framework (Art. 45 DSGVO) bzw. von Standardvertragsklauseln (Art. 46 DSGVO).' +
       (host.datenschutz ? ' Weitere Informationen: <a href="' + escHtml(host.datenschutz) + '" target="_blank" rel="noopener">Datenschutzhinweise des Hosting-Anbieters</a>.' : '') + '</p>' +
-    '<h3>4. Speicherung auf deinem Gerät</h3><p>Damit die App offline funktioniert, legt dein Browser die Programmdateien im App-Speicher (Service Worker/Cache) ab; die Sprachdaten der Texterkennung werden zusätzlich in der Browser-Datenbank (IndexedDB) gespeichert. Außerdem wird vermerkt, ob der Hinweis „offline verfügbar“ bereits angezeigt wurde (localStorage). Diese Daten enthalten keine Inhalte deiner Dokumente und keine personenbezogenen Daten und verlassen dein Gerät nicht. Die Speicherung ist für den von dir gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Website-Daten in deinem Browser oder durch Entfernen der App löschen.</p>' +
+    '<h3>4. Speicherung auf deinem Gerät</h3><p>Damit die App offline funktioniert, legt dein Browser die Programmdateien im App-Speicher (Service Worker/Cache) ab; die Sprachdaten der Texterkennung werden zusätzlich in der Browser-Datenbank (IndexedDB) gespeichert. Außerdem speichert die App im lokalen Speicher des Browsers (localStorage) deine Einstellungen (z. B. Erscheinungsbild, Schriftgröße und Standardwerte), den zuletzt genutzten Bereich, ob der Hinweis „offline verfügbar“ bereits angezeigt wurde und – wenn du den Markdown-Bereich nutzt – deinen Markdown-Entwurf, damit er beim nächsten Öffnen noch da ist. Diese Daten verlassen dein Gerät nicht; den Markdown-Entwurf und die Einstellungen kannst du jederzeit unter Einstellungen (Zahnrad oben rechts) löschen bzw. zurücksetzen. Die Speicherung ist für den von dir gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Website-Daten in deinem Browser oder durch Entfernen der App löschen.</p>' +
     '<h3>5. Keine Cookies, kein Tracking, keine Drittanbieter</h3><p>Die App verwendet keine Cookies, keine Analyse- oder Werbedienste und lädt keine Inhalte von fremden Servern (z. B. keine externen Schriftarten).</p>' +
     '<h3>6. Kontakt</h3><p>Wenn du uns per E-Mail kontaktierst, verarbeiten wir deine Angaben zur Bearbeitung der Anfrage (Art. 6 Abs. 1 lit. b bzw. f DSGVO) und löschen sie, sobald sie dafür nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>' +
     '<h3>7. Deine Rechte</h3><p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO).</p>' +
@@ -1642,7 +2011,7 @@ async function embedImageFile(pdfDoc, file, optimize){
   const pngBytes = await fileToPngBytes(file);
   return await pdfDoc.embedPng(pngBytes);
 }
-function addImagePage(pdfDoc, img, mode){
+function addImagePage(pdfDoc, img, mode, marginMm){
   if (mode === 'full') {
     // Vollbild: Seite genau im Seitenverhältnis des Fotos, längere Seite so lang wie A4
     const k = PAGE_H / Math.max(img.width, img.height);
@@ -1652,7 +2021,8 @@ function addImagePage(pdfDoc, img, mode){
     return { page, x: 0, y: 0, w, h };
   }
   const page = pdfDoc.addPage([PAGE_W, PAGE_H]);
-  const margin = 24;
+  // weißer Rand in Millimetern (Standard 8 mm), umgerechnet in PDF-Punkte
+  const margin = Math.max(0, Math.min(60, marginMm == null ? 8 : +marginMm)) * 72 / 25.4;
   const maxW = PAGE_W - margin*2, maxH = PAGE_H - margin*2;
   const scale = Math.min(maxW / img.width, maxH / img.height);
   const w = img.width * scale, h = img.height * scale;
@@ -4055,26 +4425,31 @@ async function pdfFileToMarkdown(file, onStatus){
 }
 
 /* ---------- Auswahl Seitenformat für Fotos (wird auf dem Gerät gemerkt) ---------- */
-function setupImageMode(groupId, hintId, key){
-  const btns = document.querySelectorAll('#' + groupId + ' button');
-  const hint = document.getElementById(hintId);
+function setupImageMode(prefix){
   const HINTS = {
-    a4: 'Das Foto wird auf eine A4-Seite mit weißem Rand gesetzt – gut zum Ausdrucken.',
+    a4: 'Das Foto wird auf eine A4-Seite gesetzt – die Breite des weißen Rands stellst du darunter ein.',
     full: 'Die Seite ist genau so groß wie das Foto – ohne weiße Ränder.'
   };
-  let mode = 'a4';
-  try { if (localStorage.getItem(key) === 'full') mode = 'full'; } catch (e) { /* ohne Speicher */ }
-  const set = m => {
-    mode = m;
-    btns.forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    if (hint) hint.textContent = HINTS[m];
+  const btns = document.querySelectorAll('#' + prefix + '-imgmode button');
+  const hint = document.getElementById(prefix + '-imgmode-hint');
+  const wrap = document.getElementById(prefix + '-margin');
+  const range = document.getElementById(prefix + '-margin-range');
+  const out = document.getElementById(prefix + '-margin-val');
+  const inner = wrap ? wrap.querySelector('.page-mini span') : null;
+  const render = () => {
+    const mode = Settings.get('photoMode'), mm = Settings.get('photoMargin');
+    btns.forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (hint) hint.textContent = HINTS[mode] || HINTS.a4;
+    if (wrap) wrap.hidden = mode !== 'a4';
+    if (range && +range.value !== mm) range.value = mm;
+    if (out) out.textContent = mm === 0 ? 'kein Rand' : mm % 10 === 0 ? (mm / 10) + ' cm' : mm + ' mm';
+    if (inner) inner.style.inset = Math.max(1, mm * 46 / 210).toFixed(1) + 'px';
   };
-  btns.forEach(b => b.addEventListener('click', () => {
-    set(b.dataset.mode);
-    try { localStorage.setItem(key, mode); } catch (e) { /* ohne Speicher */ }
-  }));
-  set(mode);
-  return () => mode;
+  btns.forEach(b => b.addEventListener('click', () => Settings.set('photoMode', b.dataset.mode)));
+  if (range) range.addEventListener('input', () => Settings.set('photoMargin', Math.round(+range.value)));
+  Settings.on(k => { if (k === 'photoMode' || k === 'photoMargin') render(); });
+  render();
+  return () => ({ mode: Settings.get('photoMode'), margin: Settings.get('photoMargin') });
 }
 
 /* ============================================================
@@ -4094,7 +4469,7 @@ function setupImageMode(groupId, hintId, key){
 
   let items = []; // {file}
   const IMAGE_EXT = ['jpg','jpeg','png','webp','gif','bmp'];
-  const imageMode = setupImageMode('convert-imgmode', 'convert-imgmode-hint', 'pdfconvert:bildformat-umwandeln');
+  const imageMode = setupImageMode('convert');
   const imgModeWrap = document.getElementById('convert-imgmode-wrap');
 
   function addFiles(files){
@@ -4123,7 +4498,9 @@ function setupImageMode(groupId, hintId, key){
       filenameInput.placeholder = items[0] ? items[0].file.name.replace(/\.[^.]+$/, '') : 'pdfconvert';
     }
   }
-  mergeToggle.addEventListener('change', updateMergeUi);
+  mergeToggle.checked = !!Settings.get('merge');
+  mergeToggle.addEventListener('change', () => { Settings.set('merge', mergeToggle.checked); updateMergeUi(); });
+  Settings.on((k, v) => { if (k === 'merge') { mergeToggle.checked = !!v; updateMergeUi(); } });
 
   function refresh(){
     renderFileList(listEl, emptyEl, items, {
@@ -4155,7 +4532,8 @@ function setupImageMode(groupId, hintId, key){
     if (IMAGE_EXT.includes(ext)) {
       const doc = await PDFLib.PDFDocument.create();
       const img = await embedImageFile(doc, file, false);
-      addImagePage(doc, img, imageMode());
+      const ph = imageMode();
+      addImagePage(doc, img, ph.mode, ph.margin);
       return doc;
     }
     if (ext === 'md' || ext === 'markdown') {
@@ -5859,10 +6237,13 @@ function setupImageMode(groupId, hintId, key){
     updateCharWarn();
   }
   fmtBtns.forEach(b => b.addEventListener('click', () => selectFormat(b.dataset.fmt)));
-  famBtns.forEach(b => b.addEventListener('click', () => {
-    family = b.dataset.family;
-    famBtns.forEach(x => x.classList.toggle('active', x === b));
-  }));
+  const setFamily = f => { family = f === 'serif' ? 'serif' : 'sans'; famBtns.forEach(x => x.classList.toggle('active', x.dataset.family === family)); };
+  famBtns.forEach(b => b.addEventListener('click', () => Settings.set('mdFamily', b.dataset.family)));
+  const pageNums = $('md-pagenums');
+  pageNums.addEventListener('change', () => Settings.set('mdPageNumbers', pageNums.checked));
+  Settings.on((k, v) => { if (k === 'mdFamily') setFamily(v); if (k === 'mdPageNumbers') pageNums.checked = !!v; });
+  setFamily(Settings.get('mdFamily'));
+  pageNums.checked = !!Settings.get('mdPageNumbers');
 
   /* ----- Formatierungsleiste ----- */
   function replaceRange(start, end, text, selStart, selEnd){
@@ -6072,7 +6453,10 @@ function setupImageMode(groupId, hintId, key){
   const statusEl = document.getElementById('scan-status');
   const optimizeToggle = document.getElementById('scan-optimize-toggle');
   const ocrToggle = document.getElementById('scan-ocr-toggle');
-  const scanImageMode = setupImageMode('scan-imgmode', 'scan-imgmode-hint', 'pdfconvert:bildformat-scan');
+  const scanImageMode = setupImageMode('scan');
+  ocrToggle.checked = !!Settings.get('scanOcr');
+  ocrToggle.addEventListener('change', () => Settings.set('scanOcr', ocrToggle.checked));
+  Settings.on((k, v) => { if (k === 'scanOcr') ocrToggle.checked = !!v; });
   const filenameInput = document.getElementById('scan-filename');
 
   let queue = []; // {file, url}
@@ -6144,7 +6528,8 @@ function setupImageMode(groupId, hintId, key){
       for (let k = 0; k < queue.length; k++) {
         const item = queue[k];
         const img = await embedImageFile(doc, item.file, optimizeToggle.checked);
-        const place = addImagePage(doc, img, scanImageMode());
+        const ph = scanImageMode();
+        const place = addImagePage(doc, img, ph.mode, ph.margin);
         if (!useOcr || ocrError) continue;
         try {
           const { blob, size } = await imageFileToOcrBlob(item.file, optimizeToggle.checked);
@@ -6173,6 +6558,11 @@ function setupImageMode(groupId, hintId, key){
 (() => {
   const t = new URLSearchParams(location.search).get('tab');
   if (t) selectTab(t);
+  // sonst: Startbereich aus den Einstellungen
+  window.addEventListener('pdfconvert:tab', e => lsSet('pdfconvert:letzter-bereich', e.detail));
+  if (t) return;
+  const start = Settings.get('start') === 'last' ? lsGet('pdfconvert:letzter-bereich') : Settings.get('start');
+  if (start && start !== 'convert') selectTab(start);
 })();
 </script>
 </body>
