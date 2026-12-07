@@ -467,6 +467,10 @@
     padding:10px 2px; font-size:calc(14.5px * var(--fs)); font-weight:600; color: var(--text);
   }
   .sheet-fmt > summary::-webkit-details-marker{ display:none; }
+  .fmt-head{ min-width:0; }
+  .fmt-sum{ display:block; font-weight:400; font-size:calc(13px * var(--fs)); color: var(--text-3); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #te-font{ width:100%; }
+  #te-font-orig{ margin:6px 0 0; }
   .mini-label{ font-size:calc(12px * var(--fs)); font-weight:600; letter-spacing:.05em; text-transform:uppercase; color: var(--text-3); margin:14px 0 7px; }
   .sheet-grid{ display:grid; grid-template-columns: 1fr auto; gap:12px; align-items:end; }
   .stepper{ display:flex; height:44px; border:1px solid var(--border-strong); border-radius: var(--r); overflow:hidden; background: var(--surface); }
@@ -944,7 +948,7 @@
 
             <details class="info">
               <summary>So funktioniert die Textbearbeitung</summary>
-              <p>Die alte Zeile wird in ihrer Hintergrundfarbe abgedeckt und dein neuer Text an genau dieser Stelle eingesetzt. Größe, Farbe und Schriftart (Helvetica, Times oder Courier) werden automatisch erkannt und lassen sich anpassen. Auf einfarbigem Hintergrund sieht man davon nichts, auf Fotos oder Farbverläufen ist das Abdeckfeld sichtbar.</p>
+              <p>Die alte Zeile wird in ihrer Hintergrundfarbe abgedeckt und dein neuer Text an genau dieser Stelle eingesetzt. Größe, Farbe, Schriftart und Fettdruck werden automatisch erkannt und lassen sich anpassen. Für gängige Schriften wie Arial, Calibri, Times New Roman, Cambria, Georgia oder Courier New setzt die App freie Schriften mit gleicher Form und Laufweite ein und bettet sie in die PDF ein. Auf einfarbigem Hintergrund sieht man davon nichts, auf Fotos oder Farbverläufen ist das Abdeckfeld sichtbar.</p>
               <p>Ohne „Alten Text endgültig entfernen“ bleibt der ursprüngliche Text unsichtbar in der Datei und lässt sich z. B. noch kopieren. Für vertrauliche Daten den Schalter also einschalten.</p>
               <p>Gescannte PDFs enthalten nur Bilder. Tippe dort auf „Text auf dieser Seite erkennen“ – danach lassen sich die erkannten Zeilen genauso ändern. Prüfe den erkannten Text im Eingabefeld, die Erkennung ist nicht immer fehlerfrei.</p>
             </details>
@@ -1457,7 +1461,7 @@
     </div>
 
     <details class="sheet-fmt" id="te-format">
-      <summary>Schrift, Größe &amp; Farbe</summary>
+      <summary><span class="fmt-head">Schrift, Größe &amp; Farbe<span class="fmt-sum" id="te-fmt-sum"></span></span></summary>
       <div class="sheet-grid">
         <div>
           <p class="mini-label">Größe (pt)</p>
@@ -1476,12 +1480,26 @@
         </div>
       </div>
 
-      <p class="mini-label">Schrift</p>
-      <div class="seg-mini seg-full" id="te-family" role="group" aria-label="Schriftart">
-        <button type="button" data-family="sans" class="active" style="font-family:Helvetica,Arial,sans-serif">Helvetica</button>
-        <button type="button" data-family="serif" style="font-family:'Times New Roman',Times,serif">Times</button>
-        <button type="button" data-family="mono" style="font-family:'Courier New',Courier,monospace">Courier</button>
-      </div>
+      <label class="mini-label" for="te-font">Schrift</label>
+      <select id="te-font">
+        <optgroup label="Ohne Serifen">
+          <option value="arial">Wie Arial / Helvetica</option>
+          <option value="calibri">Wie Calibri</option>
+          <option value="opensans">Open Sans (wie Segoe UI, Verdana)</option>
+          <option value="roboto">Roboto</option>
+          <option value="montserrat">Montserrat</option>
+        </optgroup>
+        <optgroup label="Mit Serifen">
+          <option value="times">Wie Times New Roman</option>
+          <option value="cambria">Wie Cambria</option>
+          <option value="georgia">Wie Georgia</option>
+          <option value="latex">Wie LaTeX (Computer Modern)</option>
+        </optgroup>
+        <optgroup label="Feste Zeichenbreite">
+          <option value="courier">Wie Courier New</option>
+        </optgroup>
+      </select>
+      <p class="hint" id="te-font-orig" hidden></p>
 
       <p class="mini-label">Farbe</p>
       <div class="swatches" id="te-swatches">
@@ -1509,7 +1527,7 @@
 /* ============================================================
    APP-RAHMEN: Version, Hinweise, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '2.5.0';           // gleicher Wert wie in sw.js
+const APP_VERSION = '2.6.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PDFCONVERT_CONFIG || {};
 document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
 
@@ -1981,7 +1999,9 @@ const settingsEl = document.getElementById('settings');
     ['JSZip 3.10.1', 'Stuart Knightley u. a.', 'MIT', 'vendor/jszip/LICENSE.txt'],
     ['PDF.js CMaps', 'Adobe', 'BSD-3-Clause', 'vendor/pdfjs/cmaps/LICENSE.txt'],
     ['PDF.js Standardschriften (Foxit, Liberation)', 'Foxit / Red Hat', 'BSD bzw. SIL OFL 1.1', 'vendor/pdfjs/standard_fonts/LICENSE_FOXIT.txt'],
-    ['Schrift „Inter“', 'Rasmus Andersson', 'SIL OFL 1.1', 'vendor/fonts/LICENSE-Inter.txt']
+    ['Schrift „Inter“', 'Rasmus Andersson', 'SIL OFL 1.1', 'vendor/fonts/LICENSE-Inter.txt'],
+    ['Schriften zum Bearbeiten: Liberation Sans/Serif/Mono, Carlito, Caladea, Gelasio, Open Sans, Roboto, Montserrat, Latin Modern (angepasst)', 'Red Hat, Google, tyPoland, Huerta Tipografía, SorkinType, JulietaUla, GUST u. a.', 'SIL OFL 1.1, Apache-2.0, GUST Font License', 'vendor/fonts/pdf/LICENSE.txt'],
+    ['@pdf-lib/fontkit 1.1.1', 'Devon Govett, Andrew Dillon', 'MIT', 'vendor/pdf-lib/LICENSE-fontkit.txt']
   ];
   document.getElementById('licenses-body').innerHTML =
     '<p>PDFConvert.net nutzt die folgende Open-Source-Software. Vielen Dank an alle Beteiligten.</p><ul class="lic">' +
@@ -2298,19 +2318,121 @@ function canvasToBlob(canvas, type, quality){
 }
 
 /* ---------- Standardschriften & Zeichensatz ---------- */
-const FAMILY_CSS = {
-  sans: 'Helvetica, Arial, sans-serif',
-  serif: '"Times New Roman", Times, serif',
-  mono: '"Courier New", Courier, monospace'
-};
+
 const STD_FONTS = {
   sans: ['Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique', 'Helvetica-BoldOblique'],
   serif: ['Times-Roman', 'Times-Bold', 'Times-Italic', 'Times-BoldItalic'],
   mono: ['Courier', 'Courier-Bold', 'Courier-Oblique', 'Courier-BoldOblique']
 };
 function stdFontName(family, bold, italic){
-  return (STD_FONTS[family] || STD_FONTS.sans)[(bold ? 1 : 0) + (italic ? 2 : 0)];
+  return (STD_FONTS[family] || STD_FONTS[fontGroup(family)] || STD_FONTS.sans)[(bold ? 1 : 0) + (italic ? 2 : 0)];
 }
+
+/* ---------- Schriften für bearbeiteten Text ----------
+   Freie Schriften, die in Form und Laufweite den verbreiteten Office-Schriften entsprechen
+   (vendor/fonts/pdf, Lizenzen dort). Sie werden beim Speichern in die PDF eingebettet. */
+const PDF_FONTS = {
+  arial:      { label: 'Wie Arial / Helvetica', group: 'sans', word: 'Arial' },
+  calibri:    { label: 'Wie Calibri', group: 'sans', word: 'Calibri' },
+  opensans:   { label: 'Open Sans (wie Segoe UI, Verdana)', group: 'sans', word: 'Open Sans' },
+  roboto:     { label: 'Roboto', group: 'sans', word: 'Roboto' },
+  montserrat: { label: 'Montserrat', group: 'sans', word: 'Montserrat' },
+  times:      { label: 'Wie Times New Roman', group: 'serif', word: 'Times New Roman' },
+  cambria:    { label: 'Wie Cambria', group: 'serif', word: 'Cambria' },
+  georgia:    { label: 'Wie Georgia', group: 'serif', word: 'Georgia' },
+  latex:      { label: 'Wie LaTeX (Computer Modern)', group: 'serif', word: 'Latin Modern Roman' },
+  courier:    { label: 'Wie Courier New', group: 'mono', word: 'Courier New' }
+};
+const FONT_ALIAS = { sans: 'arial', serif: 'times', mono: 'courier' };
+const fontKey = f => PDF_FONTS[f] ? f : (FONT_ALIAS[f] || 'arial');
+function fontGroup(f){ return PDF_FONTS[fontKey(f)].group; }
+const GENERIC_CSS = { sans: 'Helvetica, Arial, sans-serif', serif: '"Times New Roman", Times, serif', mono: '"Courier New", Courier, monospace' };
+const familyCss = f => `"pdfc-${fontKey(f)}", ${GENERIC_CSS[fontGroup(f)]}`;
+const fontStyleId = (f, bold, italic) => fontKey(f) + (bold ? '-b' : '') + (italic ? '-i' : '');
+const fontUrl = (f, bold, italic) => `./vendor/fonts/pdf/${fontKey(f)}-${['r', 'b', 'i', 'bi'][(bold ? 1 : 0) + (italic ? 2 : 0)]}.ttf`;
+// Erkennung anhand des Schriftnamens in der PDF (Reihenfolge wichtig)
+const FONT_PATTERNS = [
+  ['latex', /^(cmr|cmbx|cmti|cmsl|cmss|cmcsc|lmroman|lmr\d|lmsans|sfrm|sfbx|sfti|sfsl|cmu ?serif|latin ?modern)/i],
+  ['calibri', /calibri|carlito/i],
+  ['cambria', /cambria|caladea/i],
+  ['georgia', /georgia|gelasio/i],
+  ['courier', /courier|cousine|mono|consol|menlo|lucida ?console|andale/i],
+  ['roboto', /roboto/i],
+  ['montserrat', /montserrat/i],
+  ['opensans', /open ?sans|segoe|verdana|tahoma|trebuchet|aptos|source ?sans|noto ?sans|lato|frutiger|myriad|corbel|candara|gill ?sans|ubuntu/i],
+  ['times', /times|tinos|liberation ?serif|nimbus ?rom|termes|garamond|minion|palatino|book ?antiqua|baskerville|bookman|century|serif|roman/i],
+  ['arial', /arial|helvet|arimo|liberation ?sans|nimbus ?sans|heros|sans/i]
+];
+function prettyFontName(name){
+  return String(name || '').replace(/^[A-Z]{6}\+/, '').replace(/(PS)?MT$/, '').replace(/PS(?=[-,]|$)/, '')
+    .replace(/[-_,]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+}
+const _fontBytes = {};
+function fontBytes(f, bold, italic){
+  const u = fontUrl(f, bold, italic);
+  if (!_fontBytes[u]) {
+    _fontBytes[u] = fetch(u).then(r => { if (!r.ok) throw new Error('Schrift nicht verfügbar'); return r.arrayBuffer(); });
+    _fontBytes[u].catch(() => { delete _fontBytes[u]; });
+  }
+  return _fontBytes[u];
+}
+let _fontkitP = null;
+function loadFontkit(){
+  if (window.fontkit) return Promise.resolve(window.fontkit);
+  if (!_fontkitP) {
+    _fontkitP = new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = './vendor/pdf-lib/fontkit.umd.min.js';
+      sc.onload = () => window.fontkit ? resolve(window.fontkit) : reject(new Error('fontkit fehlt'));
+      sc.onerror = () => { sc.remove(); reject(new Error('Schriftmodul nicht verfügbar')); };
+      document.head.appendChild(sc);
+    });
+    _fontkitP.catch(() => { _fontkitP = null; });
+  }
+  return _fontkitP;
+}
+// Schrift in ein PDF-Dokument einbetten; ohne Schriftdatei (offline, nie geladen) Standardschrift
+async function embedEditFont(pdfDoc, f, bold, italic, cache){
+  const id = fontStyleId(f, bold, italic);
+  if (!cache[id]) {
+    cache[id] = (async () => {
+      try {
+        const [fk, bytes] = await Promise.all([loadFontkit(), fontBytes(f, bold, italic)]);
+        pdfDoc.registerFontkit(fk);
+        return await pdfDoc.embedFont(bytes, { subset: true });
+      } catch (e) {
+        const font = await pdfDoc.embedFont(stdFontName(f, bold, italic));
+        font.pdfcStandard = true;
+        return font;
+      }
+    })();
+  }
+  return cache[id];
+}
+const _fontSets = new WeakMap();
+function fontCharset(font){
+  if (!_fontSets.has(font)) _fontSets.set(font, new Set(font.getCharacterSet()));
+  return _fontSets.get(font);
+}
+// Für die Vorschau: Schrift im Browser laden, danach neu zeichnen
+const _cssFonts = {}, _cssWaiters = {};
+function cssFontReady(f, bold, italic, onLoad){
+  const id = fontStyleId(f, bold, italic);
+  const st = _cssFonts[id];
+  if (st === 'ok' || st === 'fail') return true;
+  if (onLoad) (_cssWaiters[id] = _cssWaiters[id] || []).push(onLoad);
+  if (!st) {
+    _cssFonts[id] = 'loading';
+    const done = ok => { _cssFonts[id] = ok ? 'ok' : 'fail'; (_cssWaiters[id] || []).forEach(fn => { try { fn(); } catch (e) { /* egal */ } }); delete _cssWaiters[id]; };
+    try {
+      const face = new FontFace('pdfc-' + fontKey(f), `url(${fontUrl(f, bold, italic)}) format("truetype")`, { weight: bold ? '700' : '400', style: italic ? 'italic' : 'normal' });
+      document.fonts.add(face);
+      face.load().then(() => done(true), () => done(false));
+    } catch (e) { done(false); }
+  }
+  return false;
+}
+const ensureCssFont = (f, bold, italic) => new Promise(res => { if (cssFontReady(f, bold, italic, res)) res(); });
 const CHAR_FALLBACK = {
   '\t': '    ', '→': '->', '←': '<-', '⇒': '=>', '≤': '<=', '≥': '>=', '≠': '!=',
   '−': '-', '‐': '-', '‑': '-', '⁃': '-', ' ': ' ', ' ': ' ', ' ': ' ',
@@ -2318,17 +2440,18 @@ const CHAR_FALLBACK = {
   '‣': '•', '′': "'", '″': '"', 'ﬁ': 'fi', 'ﬂ': 'fl'
 };
 let _measureDoc = null, _winAnsi = null;
-const _measureFonts = {};
+const _measureFonts = {}, _measureStd = {};
+// Schrift zum Ausmessen und für die Zeichenprüfung – dieselbe, die beim Speichern eingebettet wird
 async function getMeasureFont(family, bold, italic){
-  const name = stdFontName(family, bold, italic);
-  if (!_measureFonts[name]) {
-    if (!_measureDoc) _measureDoc = await PDFLib.PDFDocument.create();
-    _measureFonts[name] = await _measureDoc.embedFont(name);
-  }
-  return _measureFonts[name];
+  if (!_measureDoc) _measureDoc = await PDFLib.PDFDocument.create();
+  return embedEditFont(_measureDoc, family, bold, italic, _measureFonts);
 }
 async function getWinAnsiSet(){
-  if (!_winAnsi) _winAnsi = new Set((await getMeasureFont('sans', false, false)).getCharacterSet());
+  if (!_winAnsi) {
+    if (!_measureDoc) _measureDoc = await PDFLib.PDFDocument.create();
+    if (!_measureStd.h) _measureStd.h = await _measureDoc.embedFont('Helvetica');
+    _winAnsi = new Set(_measureStd.h.getCharacterSet());
+  }
   return _winAnsi;
 }
 function toWinAnsi(text, set){
@@ -2358,23 +2481,25 @@ function toHex(rgb){
 /* ---------- Text einer Seite in Zeilenstücke ("Runs") zerlegen ---------- */
 function fontInfo(page, styles, fontName){
   const st = (styles && styles[fontName]) || {};
-  let family = st.fontFamily === 'serif' ? 'serif' : (st.fontFamily === 'monospace' ? 'mono' : 'sans');
-  let bold = false, italic = false;
+  let family = st.fontFamily === 'serif' ? 'times' : (st.fontFamily === 'monospace' ? 'courier' : 'arial');
+  let bold = false, italic = false, fontLabel = '', styleKnown = false;
   try {
     if (fontName && page.commonObjs.has(fontName)) {
       const f = page.commonObjs.get(fontName) || {};
       const name = String(f.name || '').replace(/^[A-Z]{6}\+/, '');
-      bold = !!(f.bold || f.black) || /bold|black|heavy|semibold|demi/i.test(name);
-      italic = !!f.italic || /italic|oblique/i.test(name);
-      if (/courier|mono|consol|menlo/i.test(name)) family = 'mono';
-      else if (/arial|helvet|calibri|verdana|segoe|roboto|open ?sans|sans/i.test(name)) family = 'sans';
-      else if (/times|georgia|garamond|cambria|minion|palatino|antiqua|serif/i.test(name)) family = 'serif';
+      bold = !!(f.bold || f.black) || /bold|black|heavy|semibold|demi|extrab|ultrab|cmbx|sfbx|lmroman\d*-dunh|[-,]bd$/i.test(name);
+      italic = !!f.italic || /italic|oblique|kursiv|slant|cmti|cmsl|sfti|sfsl|[-,]it$/i.test(name);
+      const hit = FONT_PATTERNS.find(([, re]) => re.test(name));
+      if (hit) family = hit[0];
+      // nichtssagende Namen (F1, TT2 …) verraten keinen Schriftschnitt
+      styleKnown = !!name && !f.isType3Font && !/^(f|tt|t|c|r|font|ff)\d+$/i.test(name);
+      if (styleKnown) fontLabel = prettyFontName(name);
     }
   } catch (e) { /* Schriftdaten nicht verfügbar */ }
   // großzügig, damit Oberlängen, Umlautpunkte und Unterlängen sicher abgedeckt werden
   const asc = Math.min(1.05, Math.max(0.95, Math.abs(st.ascent || 0.95)));
   const desc = Math.min(0.3, Math.max(0.24, Math.abs(st.descent || 0.24)));
-  return { family, bold, italic, asc, desc };
+  return { family, bold, italic, asc, desc, fontLabel, styleKnown };
 }
 
 async function extractRuns(page, opts = {}){
@@ -2560,7 +2685,7 @@ function wordsToRuns(words, vp){
     text: c.text, x: c.x, y: c.y,
     angle: Math.atan2(c.end[1] - c.y, c.end[0] - c.x),
     width: Math.hypot(c.end[0] - c.x, c.end[1] - c.y),
-    fs: c.fs, family: 'sans', bold: false, italic: false, fontName: null, ocr: true,
+    fs: c.fs, family: 'arial', bold: false, italic: false, fontName: null, ocr: true,
     asc: Math.min(1.25, Math.max(0.85, c.ascR + 0.1)),
     desc: Math.min(0.45, Math.max(0.24, c.descR + 0.08))
   }, vp));
@@ -2824,8 +2949,10 @@ async function buildXlsx(sheets, numbers){
 
 function docxRun(text, c){
   const rPr = [];
-  if (c && c.family === 'serif') rPr.push('<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>');
-  else if (c && c.family === 'mono') rPr.push('<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>');
+  if (c && c.family && fontKey(c.family) !== 'calibri') {
+    const wf = PDF_FONTS[fontKey(c.family)].word;
+    rPr.push(`<w:rFonts w:ascii="${wf}" w:hAnsi="${wf}" w:cs="${wf}"/>`);
+  }
   if (c && c.bold) rPr.push('<w:b/>');
   if (c && c.italic) rPr.push('<w:i/>');
   if (c && c.fs) {
@@ -4761,7 +4888,7 @@ function setupImageMode(prefix){
       sheet: $('te-sheet'), sheetTitle: $('te-sheet-title'), sheetOrig: $('te-sheet-orig'), preview: $('te-preview'), previewCanvas: $('te-preview-canvas'), text: $('te-text'),
       charWarn: $('te-charwarn'), widthWarn: $('te-widthwarn'), widthWarnText: $('te-widthwarn-text'), fit: $('te-fit'),
       size: $('te-size'), sizeDown: $('te-size-down'), sizeUp: $('te-size-up'),
-      bold: $('te-bold'), italic: $('te-italic'), familyBtns: document.querySelectorAll('#te-family button'),
+      bold: $('te-bold'), italic: $('te-italic'), font: $('te-font'), fontOrig: $('te-font-orig'), fmtSum: $('te-fmt-sum'),
       swatches: document.querySelectorAll('#te-swatches .swatch[data-color]'), color: $('te-color'),
       del: $('te-delete'), apply: $('te-apply'), cancel: $('te-cancel'), actions: document.querySelector('#te-sheet .sheet-actions'),
       ocr: $('te-ocr'),
@@ -4876,7 +5003,13 @@ function setupImageMode(prefix){
     }
 
     /* ----- Darstellung ----- */
-    function cssFont(e){ return `${e.italic ? 'italic ' : ''}${e.bold ? 'bold ' : ''}${e.size}px ${FAMILY_CSS[e.family] || FAMILY_CSS.sans}`; }
+    function cssFont(e){ return `${e.italic ? 'italic ' : ''}${e.bold ? 'bold ' : ''}${e.size}px ${familyCss(e.family)}`; }
+    // sobald eine Schrift geladen ist, Seite und Vorschau neu zeichnen
+    let fontRepaint = 0;
+    function onFontLoaded(){
+      if (fontRepaint) return;
+      fontRepaint = requestAnimationFrame(() => { fontRepaint = 0; if (state) paint(); if (pending) schedulePreview(); });
+    }
     // Abdeckfeld als Raster aus Farbfeldern: folgt Farbverläufen und Hintergrundbildern
     function coverCells(e){
       const c = e.cover, f = e.fill;
@@ -4903,6 +5036,7 @@ function setupImageMode(prefix){
         ctx.restore();
       }
       if (e.text) {
+        cssFontReady(e.family, e.bold, e.italic, onFontLoaded);
         ctx.save();
         ctx.setTransform(T[0], T[1], T[2], T[3], T[4], T[5]);
         ctx.translate(e.x, e.y);
@@ -5148,6 +5282,7 @@ function setupImageMode(prefix){
         if (!runs) {
           runs = (await extractRuns(page)).runs;
           runs.forEach((r, i) => { r.id = pageIndex + ':' + i; });
+          guessUnknownBold(runs, base, vpDev);
           if (ocrSeed.has(pageIndex)) { runs = runs.concat(ocrSeed.get(pageIndex)); ocrSeed.delete(pageIndex); ocrDone.add(pageIndex); }
           runsCache.set(pageIndex, runs);
         }
@@ -5303,14 +5438,16 @@ function setupImageMode(prefix){
       els.size.value = String(form.size).replace('.', ',');
       els.bold.setAttribute('aria-pressed', form.bold ? 'true' : 'false');
       els.italic.setAttribute('aria-pressed', form.italic ? 'true' : 'false');
-      els.familyBtns.forEach(b => b.classList.toggle('active', b.dataset.family === form.family));
+      els.font.value = fontKey(form.family);
+      els.fmtSum.textContent = [PDF_FONTS[fontKey(form.family)].label.replace(/^Wie /, '').replace(/ \(.*\)$/, ''), String(form.size).replace('.', ',') + ' pt', form.bold && 'fett', form.italic && 'kursiv'].filter(Boolean).join(' · ');
+      cssFontReady(form.family, form.bold, form.italic, onFontLoaded);
       els.swatches.forEach(s => {
         const c = s.dataset.color === 'detected' ? form.detected : s.dataset.color;
         s.style.setProperty('--sw', c);
         s.classList.toggle('active', c.toLowerCase() === form.color.toLowerCase() && (s.dataset.color === 'detected' || form.color.toLowerCase() !== form.detected.toLowerCase()));
       });
       els.color.value = form.color;
-      els.text.style.fontFamily = FAMILY_CSS[form.family];
+      els.text.style.fontFamily = familyCss(form.family);
       els.text.style.fontWeight = form.bold ? '700' : '400';
       els.text.style.fontStyle = form.italic ? 'italic' : 'normal';
       schedulePreview();
@@ -5361,7 +5498,9 @@ function setupImageMode(prefix){
     function openSheet(cfg){
       pending = cfg.pending;
       pending.rect = cfg.rect || null;
-      form = { size: round1(cfg.size), color: cfg.color, detected: cfg.detected || cfg.color, family: cfg.family, bold: !!cfg.bold, italic: !!cfg.italic, wrap: !!cfg.wrap };
+      form = { size: round1(cfg.size), color: cfg.color, detected: cfg.detected || cfg.color, family: fontKey(cfg.family), bold: !!cfg.bold, italic: !!cfg.italic, wrap: !!cfg.wrap };
+      els.fontOrig.textContent = cfg.fontLabel ? `Im Dokument: ${cfg.fontLabel}` : '';
+      els.fontOrig.hidden = !cfg.fontLabel;
       pending.initial = { text: cfg.text, wrap: form.wrap, size: form.size, color: form.color.toLowerCase(), family: form.family, bold: form.bold, italic: form.italic };
       els.sheetTitle.textContent = cfg.title;
       els.sheetOrig.textContent = cfg.orig || '';
@@ -5394,7 +5533,7 @@ function setupImageMode(prefix){
     }
     // die Änderung so aufbauen, wie „Übernehmen“ sie speichern würde (ohne etwas zu verändern)
     async function previewEdit(){
-      const p = pending, f = form, set = await getWinAnsiSet();
+      const p = pending, f = form, set = fontCharset(await getMeasureFont(f.family, f.bold, f.italic));
       const raw = els.text.value.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
       const style = { size: f.size, color: f.color, family: f.family, bold: f.bold, italic: f.italic };
       const keepId = nextId;
@@ -5476,13 +5615,13 @@ function setupImageMode(prefix){
     }
     async function measureText(text, f){
       const font = await getMeasureFont(f.family, f.bold, f.italic);
-      const set = await getWinAnsiSet();
+      const set = fontCharset(font);
       return Math.max(0, ...toWinAnsi(text, set).split('\n').map(l => font.widthOfTextAtSize(l, f.size)));
     }
     // Text in Zeilen umbrechen, die in die angegebene Breite passen; Enter im Eingabefeld bleibt ein fester Umbruch
     async function wrapText(text, f, maxW){
       const font = await getMeasureFont(f.family, f.bold, f.italic);
-      const set = await getWinAnsiSet();
+      const set = fontCharset(font);
       const out = [];
       for (const para of toWinAnsi(text, set).split('\n')) {
         let cur = '';
@@ -5517,11 +5656,11 @@ function setupImageMode(prefix){
       clearTimeout(checkTimer);
       const seq = ++checkSeq;
       const text = els.text.value;
-      const set = await getWinAnsiSet();
+      const set = fontCharset(await getMeasureFont(form.family, form.bold, form.italic));
       if (seq !== checkSeq || !pending) return;
       const bad = unsupportedChars(text, set);
       els.charWarn.hidden = !bad.length;
-      if (bad.length) els.charWarn.textContent = `Diese Zeichen kennt die PDF-Standardschrift nicht, sie werden als „?“ gespeichert: ${bad.slice(0, 8).join(' ')}`;
+      if (bad.length) els.charWarn.textContent = `Diese Zeichen kennt die gewählte Schrift nicht, sie werden als „?“ gespeichert: ${bad.slice(0, 8).join(' ')}`;
       let msg = '';
       if (pending.type === 'run' && text.trim()) {
         const w = await measureText(text, form);
@@ -5539,6 +5678,12 @@ function setupImageMode(prefix){
       }
       els.widthWarnText.textContent = msg;
       els.widthWarn.hidden = !msg;
+    }
+    // häufigste Schrift der Seite (nach Textmenge) – Vorgabe für neuen Text
+    function commonFamily(){
+      const n = {};
+      (state ? state.runs : []).forEach(r => { const k = fontKey(r.family); n[k] = (n[k] || 0) + r.text.length; });
+      return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'arial';
     }
     function medianFs(){
       const s = (state ? state.runs : []).map(r => r.fs).sort((a, b) => a - b);
@@ -5558,6 +5703,7 @@ function setupImageMode(prefix){
         family: ex ? ex.family : r.family,
         bold: ex ? ex.bold : r.bold,
         italic: ex ? ex.italic : r.italic,
+        fontLabel: r.fontLabel,
         deleteLabel: 'Zeile löschen',
         rect: boxRect(state.vpCss, markBox(r, ex))
       });
@@ -5585,13 +5731,14 @@ function setupImageMode(prefix){
         family: style ? style.family : b.family,
         bold: style ? style.bold : b.bold,
         italic: style ? style.italic : b.italic,
+        fontLabel: b.runs[0] && b.runs[0].fontLabel,
         deleteLabel: b.runs.length > 1 ? 'Absatz löschen' : 'Zeile löschen',
         wrap: multi ? wrapOn : null,
         rect: boxRect(state.vpCss, markBlock(b, bed))
       });
     }
     function openForAdd(p){
-      openSheet({ pending: Object.assign({ type: 'add' }, p), title: 'Text hinzufügen', orig: '', text: '', size: medianFs(), color: '#000000', detected: '#000000', family: 'sans', bold: false, italic: false, deleteLabel: null, rect: p.rect });
+      openSheet({ pending: Object.assign({ type: 'add' }, p), title: 'Text hinzufügen', orig: '', text: '', size: medianFs(), color: '#000000', detected: '#000000', family: commonFamily(), bold: false, italic: false, deleteLabel: null, rect: p.rect });
     }
     function openForAdded(e){
       openSheet({ pending: { type: 'added', edit: e }, title: 'Text ändern', orig: '', text: e.text, size: e.size, color: e.color, detected: e.color, family: e.family, bold: e.bold, italic: e.italic, deleteLabel: 'Text entfernen', rect: boxRect(state.vpCss, addedBox(e)) });
@@ -5621,8 +5768,8 @@ function setupImageMode(prefix){
     }
     async function applySheet(){
       if (!pending || !state) return;
-      const set = await getWinAnsiSet();
       const f = form;
+      const set = fontCharset(await getMeasureFont(f.family, f.bold, f.italic));
       const style = { size: f.size, color: f.color, family: f.family, bold: f.bold, italic: f.italic };
       const p = pending;
       const raw = els.text.value.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
@@ -5698,24 +5845,49 @@ function setupImageMode(prefix){
     }
 
     /* ----- Fettdruck bei erkanntem Text über die Strichstärke schätzen ----- */
-    function guessBold(runs){
-      if (!state || runs.length < 2) return;
-      const ctx = state.base.getContext('2d', { willReadFrequently: true });
-      const ink = runs.map(r => {
-        const b = boxRect(state.vpDev, { x0: r.x, y0: r.y, angle: r.angle, lx: 0, ly: 0.02 * r.fs, w: r.width, h: 0.68 * r.fs });
+    function inkOf(runs, canvas, vp){
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      return runs.map(r => {
+        const b = boxRect(vp, { x0: r.x, y0: r.y, angle: r.angle, lx: 0, ly: 0.02 * r.fs, w: r.width, h: 0.68 * r.fs });
         const x = Math.max(0, Math.floor(b.x)), y = Math.max(0, Math.floor(b.y));
-        const w = Math.min(state.base.width - x, Math.ceil(b.w)), h = Math.min(state.base.height - y, Math.ceil(b.h));
+        const w = Math.min(canvas.width - x, Math.ceil(b.w)), h = Math.min(canvas.height - y, Math.ceil(b.h));
         if (w < 2 || h < 2) return 0;
         const d = ctx.getImageData(x, y, w, h).data;
-        let dark = 0;
-        for (let i = 0; i < d.length; i += 4) if (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] < 128) dark++;
-        // Strichstärke relativ zur Schriftgröße vergleichbar machen
-        return dark / (w * h);
+        let dark = 0, spans = 0;
+        for (let row = 0; row < h; row++) {
+          let prev = false;
+          for (let col = 0; col < w; col++) {
+            const i = (row * w + col) * 4;
+            const on = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] < 128;
+            if (on) { dark++; if (!prev) spans++; }
+            prev = on;
+          }
+        }
+        // Deckung der Fläche und mittlere Strichbreite (relativ zur Schriftgröße, damit vergleichbar)
+        const px = r.fs * Math.hypot(vp.transform[0], vp.transform[1]);
+        return { cov: dark / (w * h), stroke: spans && px ? (dark / spans) / px : 0 };
       });
+    }
+    function guessBold(runs){
+      if (!state || runs.length < 2) return;
+      const ink = inkOf(runs, state.base, state.vpDev).map(o => o.cov);
       const ref = runs.map((r, i) => ({ r, v: ink[i] })).filter(o => o.r.text.length >= 4 && o.v > 0).map(o => o.v).sort((a, b) => a - b);
       if (ref.length < 2) return;
       const median = ref[Math.floor(ref.length / 2)];
       runs.forEach((r, i) => { r.bold = ink[i] > median * 1.3 && r.text.length >= 2; });
+    }
+    // Text-PDFs, deren Schriftnamen nichts verraten (F1, TT2, Type3): nur hier nach Strichstärke entscheiden
+    function guessUnknownBold(runs, canvas, vp){
+      const unknown = runs.filter(r => !r.styleKnown && !r.bold && r.text.replace(/\s/g, '').length >= 4);
+      if (!unknown.length || runs.length < 3) return;
+      try {
+        const ink = inkOf(runs, canvas, vp).map(o => o.stroke);
+        const ref = runs.map((r, i) => ({ r, v: ink[i] })).filter(o => !o.r.bold && o.r.text.replace(/\s/g, '').length >= 4 && o.v > 0).map(o => o.v).sort((a, b) => a - b);
+        if (ref.length < 3) return;
+        const median = ref[Math.floor(ref.length / 2)];
+        // fette Schnitte haben rund 1,4- bis 1,6-mal so breite Striche
+        runs.forEach((r, i) => { if (unknown.includes(r) && ink[i] > median * 1.28) r.bold = true; });
+      } catch (e) { /* Zeichenfläche nicht lesbar */ }
     }
 
     /* ----- Texterkennung für gescannte Seiten ----- */
@@ -5766,8 +5938,8 @@ function setupImageMode(prefix){
       showStatus(els.status, 'Wird gespeichert …');
       try {
         const pdf = await loadPdfLib(single.bytes);
-        const set = await getWinAnsiSet();
         if (els.flatten.checked) {
+          await Promise.all(edits.filter(e => e.text).map(e => ensureCssFont(e.family, e.bold, e.italic)));
           const pageNums = [...new Set(edits.map(e => e.pageIndex))].sort((a, b) => a - b);
           for (const pi of pageNums) {
             showStatus(els.status, `Seite ${pi + 1} wird neu aufgebaut …`);
@@ -5799,10 +5971,9 @@ function setupImageMode(prefix){
               }
             }
             if (e.text) {
-              const name = stdFontName(e.family, e.bold, e.italic);
-              if (!fonts[name]) fonts[name] = await pdf.embedFont(name);
-              pg.drawText(toWinAnsi(e.text, set), {
-                x: e.x, y: e.y, size: e.size, font: fonts[name], color: hexToRgb(e.color),
+              const font = await embedEditFont(pdf, e.family, e.bold, e.italic, fonts);
+              pg.drawText(toWinAnsi(e.text, fontCharset(font)), {
+                x: e.x, y: e.y, size: e.size, font, color: hexToRgb(e.color),
                 rotate: PDFLib.degrees(e.angle * 180 / Math.PI), lineHeight: leadOf(e)
               });
             }
@@ -5891,7 +6062,7 @@ function setupImageMode(prefix){
     els.sizeUp.addEventListener('click', () => stepSize(1));
     els.bold.addEventListener('click', () => { form.bold = !form.bold; syncForm(); checkText(); });
     els.italic.addEventListener('click', () => { form.italic = !form.italic; syncForm(); checkText(); });
-    els.familyBtns.forEach(b => b.addEventListener('click', () => { form.family = b.dataset.family; syncForm(); checkText(); }));
+    els.font.addEventListener('change', () => { form.family = els.font.value; syncForm(); checkText(); });
     els.swatches.forEach(s => s.addEventListener('click', () => { form.color = s.dataset.color === 'detected' ? form.detected : s.dataset.color; syncForm(); }));
     els.color.addEventListener('input', () => { form.color = els.color.value; syncForm(); });
     els.fit.addEventListener('click', async () => {

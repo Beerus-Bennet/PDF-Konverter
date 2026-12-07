@@ -2,7 +2,7 @@
    Hält die komplette App (inkl. Bibliotheken, Schriften und Texterkennung) offline bereit.
    Bei jeder neuen Version APP_VERSION erhöhen (gleicher Wert wie in index.html).
    LIB_CACHE/OCR_CACHE nur erhöhen, wenn sich Dateien in vendor/ ändern – dann werden sie neu geladen. */
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 const APP_CACHE = 'pdfconvert-app-' + APP_VERSION;
 const LIB_CACHE = 'pdfconvert-lib-1';
 const OCR_CACHE = 'pdfconvert-ocr-1';
@@ -16,6 +16,10 @@ const APP_FILES = [
 ];
 const FONT_FILES = [];
 for (const w of [400, 500, 600, 700]) for (const s of ['latin', 'latin-ext']) FONT_FILES.push(`./vendor/fonts/inter-${s}-${w}-normal.woff2`);
+// Schriften für bearbeiteten Text (je 4 Schnitte) und das Modul zum Einbetten
+const EDIT_FONTS = ['arial', 'calibri', 'opensans', 'roboto', 'montserrat', 'times', 'cambria', 'georgia', 'latex', 'courier'];
+for (const f of EDIT_FONTS) for (const st of ['r', 'b', 'i', 'bi']) FONT_FILES.push(`./vendor/fonts/pdf/${f}-${st}.ttf`);
+FONT_FILES.push('./vendor/fonts/pdf/LICENSE.txt', './vendor/pdf-lib/fontkit.umd.min.js', './vendor/pdf-lib/LICENSE-fontkit.txt');
 const LIB_FILES = [
   './vendor/pdf-lib/pdf-lib.min.js',
   './vendor/pdfjs/pdf.min.js',
