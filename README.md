@@ -59,8 +59,8 @@ Handyfotos werden automatisch aufgerichtet.
 
 **Bearbeiten – Inhalt**
 - *Text bearbeiten:* Absatz, Zeile oder neuen Text antippen und ändern, mit Live-Vorschau, Schrift,
-  Größe, Farbe, Fett/Kursiv, Rückgängig. Gescannte Seiten zuerst per Texterkennung lesen. Optional
-  „Alten Text endgültig entfernen“.
+  Größe, Farbe, Fett/Kursiv, Rückgängig. Gescannte Seiten zuerst per Texterkennung lesen. Der alte Text
+  wird abgedeckt, bleibt aber unsichtbar in der Datei.
 - *Exportieren:* Word, Excel, CSV, Text, Markdown, Bilder (JPG/PNG) und durchsuchbare PDF.
 
 **Bearbeiten – Seiten:** Zusammenfügen, Trennen, Entfernen, Drehen.
