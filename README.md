@@ -85,6 +85,13 @@ Schriftgröße (wie auf dem Gerät oder in vier Stufen), Startbereich beim Öffn
 und Randbreite, Dateien zusammenfügen, Texterkennung beim Scannen, Schrift und Seitenzahlen für Markdown-PDFs),
 Markdown-Entwurf löschen und alles zurücksetzen. Gespeichert wird nur auf dem Gerät.
 
+**Schriften beim Bearbeiten:** Schriftart, Fett und Kursiv werden aus der PDF erkannt (bei nichtssagenden Schriftnamen
+wird Fettdruck über die Strichstärke geschätzt). Für den neuen Text stehen zehn freie Schriften bereit, die in Form und
+Laufweite den verbreiteten Office-Schriften entsprechen – wie Arial/Helvetica, Calibri, Times New Roman, Cambria,
+Georgia, Courier New und LaTeX (Computer Modern) sowie Open Sans, Roboto und Montserrat, jeweils normal, fett, kursiv
+und fett-kursiv. Sie liegen gekürzt auf lateinische Zeichen unter `vendor/fonts/pdf/` (ca. 2 MB, Lizenzen dort) und
+werden beim Speichern mit `@pdf-lib/fontkit` eingebettet.
+
 **Text in PDFs bearbeiten:** Die geöffnete PDF und alle Textänderungen (inklusive Rückgängig-Schritten und erkanntem
 Text) werden auf dem Gerät zwischengespeichert und nach Schließen, Neustart oder Update wiederhergestellt, bis man
 „Alle verwerfen“ wählt oder eine andere PDF öffnet.
