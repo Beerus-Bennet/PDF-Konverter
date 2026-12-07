@@ -150,11 +150,6 @@
     padding:5px 10px; border-radius:999px; background: rgba(255,255,255,.08); color:#FCD34D;
   }
   .net-chip::before{ content:""; width:6px; height:6px; border-radius:50%; background:#F59E0B; }
-  .privacy-strip{
-    display:flex; align-items:center; gap:8px; padding:10px 16px;
-    background: var(--surface); border-bottom:1px solid var(--border); font-size:calc(13px * var(--fs)); color: var(--text-2);
-  }
-  .privacy-strip svg{ width:16px; height:16px; color: var(--success); flex-shrink:0; }
 
   main{ flex:1; padding: 24px 16px 28px; }
   .tabpanel{ display:none; }
@@ -659,6 +654,8 @@
   .md-preview .md-empty{ color: var(--text-3); font-style:italic; }
   .md-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; }
   .md-foot .hint{ margin:0; }
+  .te-sum-actions{ display:inline-flex; gap:16px; flex-shrink:0; }
+  #te-keep-hint{ margin-top:6px; }
   .badge{ display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 6px; margin-left:6px;
     border-radius:999px; background: var(--primary-50); color: var(--primary); font-size:calc(12px * var(--fs)); font-weight:600; }
   .badge:empty{ display:none; }
@@ -754,7 +751,6 @@
       </div>
     </div>
   </header>
-  <div class="privacy-strip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Dateien bleiben auf deinem Gerät – kein Upload</span></div>
 
   <main>
 
@@ -926,8 +922,12 @@
 
             <div class="edit-summary">
               <span id="te-count">Noch keine Änderungen</span>
-              <button type="button" class="linkbtn" id="te-undo" disabled>Rückgängig</button>
+              <span class="te-sum-actions">
+                <button type="button" class="linkbtn" id="te-undo" disabled>Rückgängig</button>
+                <button type="button" class="linkbtn" id="te-discard" hidden>Alle verwerfen</button>
+              </span>
             </div>
+            <p class="hint" id="te-keep-hint" hidden>Zwischengespeichert auf diesem Gerät, bis du verwirfst oder eine andere PDF öffnest.</p>
 
             <div class="toggle-row">
               <span>Alten Text endgültig entfernen<small>Bearbeitete Seiten werden als Bild gespeichert – nötig, wenn der alte Text nicht mehr auslesbar sein darf.</small></span>
@@ -1360,7 +1360,7 @@
 
       <p class="set-group">Daten auf diesem Gerät</p>
       <div class="card">
-        <p class="hint" style="margin-top:0">Einstellungen, Markdown-Entwürfe und gescannte Seiten werden nur auf diesem Gerät gespeichert – nichts davon verlässt es. Sie bleiben auch nach Neustart und Updates erhalten.</p>
+        <p class="hint" style="margin-top:0">Einstellungen, Markdown-Entwürfe, gescannte Seiten und laufende PDF-Bearbeitungen werden nur auf diesem Gerät gespeichert – nichts davon verlässt es. Sie bleiben auch nach Neustart und Updates erhalten.</p>
         <p class="hint" id="set-data-summary"></p>
         <div class="set-actions">
           <button type="button" class="btn secondary" id="set-clear-draft">Alle Markdown-Entwürfe löschen</button>
@@ -1509,7 +1509,7 @@
 /* ============================================================
    APP-RAHMEN: Version, Hinweise, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '2.4.0';           // gleicher Wert wie in sw.js
+const APP_VERSION = '2.5.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PDFCONVERT_CONFIG || {};
 document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
 
@@ -1883,17 +1883,19 @@ const settingsEl = document.getElementById('settings');
     showStatus($('set-status'), 'Alle Markdown-Entwürfe wurden gelöscht.', 'ok');
   });
   // Überblick, was gerade auf dem Gerät liegt
-  const summary = { drafts: 0, pages: 0 };
+  const summary = { drafts: 0, pages: 0, edits: 0 };
   function renderSummary(){
     const parts = [];
     if (summary.drafts) parts.push(`${summary.drafts} ${summary.drafts === 1 ? 'Markdown-Entwurf' : 'Markdown-Entwürfe'}`);
     if (summary.pages) parts.push(`${summary.pages} gescannte ${summary.pages === 1 ? 'Seite' : 'Seiten'}`);
+    if (summary.edits) parts.push(`eine PDF mit ${summary.edits} ${summary.edits === 1 ? 'Textänderung' : 'Textänderungen'}`);
     $('set-data-summary').textContent = parts.length ? 'Gespeichert: ' + parts.join(' · ') + '.' : '';
     $('set-data-summary').hidden = !parts.length;
     $('set-clear-draft').disabled = !summary.drafts;
   }
   window.addEventListener('pdfconvert:entwuerfe', e => { summary.drafts = e.detail; renderSummary(); });
   window.addEventListener('pdfconvert:scanseiten', e => { summary.pages = e.detail; renderSummary(); });
+  window.addEventListener('pdfconvert:bearbeitung', e => { summary.edits = e.detail; renderSummary(); });
   renderSummary();
   $('set-reset').addEventListener('click', () => {
     if (!confirm('Alle Einstellungen auf die Standardwerte zurücksetzen?')) return;
@@ -1963,7 +1965,7 @@ const settingsEl = document.getElementById('settings');
     '<h3>2. Verarbeitung deiner Dateien</h3><p>Alle Funktionen – Umwandeln, Bearbeiten, Exportieren, Scannen und Texterkennung – laufen ausschließlich lokal in deinem Browser. Die Inhalte deiner Dateien werden zu keinem Zeitpunkt an uns oder an Dritte übertragen und von uns nicht gespeichert. Sie befinden sich nur während der Bearbeitung im Arbeitsspeicher deines Geräts.</p>' +
     '<h3>3. Bereitstellung der App (Server-Logdateien)</h3><p>Die App wird über ' + hostName + (host.anbieter ? ' (' + escHtml(host.anbieter) + ')' : '') + ' ausgeliefert. Beim Abruf verarbeitet der Hosting-Anbieter technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, abgerufene Datei, übertragene Datenmenge, Browser und Betriebssystem sowie ggf. die zuvor besuchte Seite. Dies dient der Auslieferung und der Sicherheit des Angebots (Art. 6 Abs. 1 lit. f DSGVO). Werden dabei Daten in die USA übermittelt, geschieht dies auf Grundlage des Angemessenheitsbeschlusses zum EU-US Data Privacy Framework (Art. 45 DSGVO) bzw. von Standardvertragsklauseln (Art. 46 DSGVO).' +
       (host.datenschutz ? ' Weitere Informationen: <a href="' + escHtml(host.datenschutz) + '" target="_blank" rel="noopener">Datenschutzhinweise des Hosting-Anbieters</a>.' : '') + '</p>' +
-    '<h3>4. Speicherung auf deinem Gerät</h3><p>Damit die App offline funktioniert, legt dein Browser die Programmdateien im App-Speicher (Service Worker/Cache) ab; die Sprachdaten der Texterkennung werden zusätzlich in der Browser-Datenbank (IndexedDB) gespeichert. Außerdem speichert die App im lokalen Speicher des Browsers (localStorage) deine Einstellungen (z. B. Erscheinungsbild, Schriftgröße und Standardwerte), den zuletzt genutzten Bereich, ob der Hinweis „offline verfügbar“ bereits angezeigt wurde und den gerade bearbeiteten Markdown-Text. In der Browser-Datenbank (IndexedDB) liegen außerdem deine Markdown-Entwürfe und die Fotos in der Scan-Warteschlange, damit nichts verloren geht, wenn die App geschlossen, das Gerät neu gestartet oder die App aktualisiert wird. Diese Daten verlassen dein Gerät nicht. Entwürfe löschst du im Markdown-Bereich unter „Entwürfe“ oder alle auf einmal in den Einstellungen (Zahnrad oben rechts), gescannte Seiten mit „Warteschlange leeren“; die Einstellungen lassen sich dort zurücksetzen. Die Speicherung ist für den von dir gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Website-Daten in deinem Browser oder durch Entfernen der App löschen.</p>' +
+    '<h3>4. Speicherung auf deinem Gerät</h3><p>Damit die App offline funktioniert, legt dein Browser die Programmdateien im App-Speicher (Service Worker/Cache) ab; die Sprachdaten der Texterkennung werden zusätzlich in der Browser-Datenbank (IndexedDB) gespeichert. Außerdem speichert die App im lokalen Speicher des Browsers (localStorage) deine Einstellungen (z. B. Erscheinungsbild, Schriftgröße und Standardwerte), den zuletzt genutzten Bereich, ob der Hinweis „offline verfügbar“ bereits angezeigt wurde und den gerade bearbeiteten Markdown-Text. In der Browser-Datenbank (IndexedDB) liegen außerdem deine Markdown-Entwürfe, die Fotos in der Scan-Warteschlange und – sobald du im Bereich „Bearbeiten“ Text änderst – eine Kopie dieser PDF mit deinen Änderungen, damit nichts verloren geht, wenn die App geschlossen, das Gerät neu gestartet oder die App aktualisiert wird. Diese Daten verlassen dein Gerät nicht. Entwürfe löschst du im Markdown-Bereich unter „Entwürfe“ oder alle auf einmal in den Einstellungen (Zahnrad oben rechts), gescannte Seiten mit „Warteschlange leeren“, PDF-Änderungen mit „Alle verwerfen“ oder indem du eine andere PDF öffnest; die Einstellungen lassen sich dort zurücksetzen. Die Speicherung ist für den von dir gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Website-Daten in deinem Browser oder durch Entfernen der App löschen.</p>' +
     '<h3>5. Keine Cookies, kein Tracking, keine Drittanbieter</h3><p>Die App verwendet keine Cookies, keine Analyse- oder Werbedienste und lädt keine Inhalte von fremden Servern (z. B. keine externen Schriftarten).</p>' +
     '<h3>6. Kontakt</h3><p>Wenn du uns per E-Mail kontaktierst, verarbeiten wir deine Angaben zur Bearbeitung der Anfrage (Art. 6 Abs. 1 lit. b bzw. f DSGVO) und löschen sie, sobald sie dafür nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>' +
     '<h3>7. Deine Rechte</h3><p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO).</p>' +
@@ -4754,7 +4756,7 @@ function setupImageMode(prefix){
       zoomIn: $('te-zoomin'), zoomOut: $('te-zoomout'), zoomInfo: $('te-zoominfo'),
       modeBtns: document.querySelectorAll('#te-mode button'), hint: $('te-hint'),
       stageWrap: $('te-stagewrap'), stage: $('te-stage'), canvas: $('te-canvas'), hits: $('te-hits'), loading: $('te-loading'),
-      count: $('te-count'), undo: $('te-undo'), flatten: $('te-flatten'), filename: $('te-filename'),
+      count: $('te-count'), undo: $('te-undo'), discard: $('te-discard'), keepHint: $('te-keep-hint'), flatten: $('te-flatten'), filename: $('te-filename'),
       save: $('te-save'), status: $('te-status'),
       sheet: $('te-sheet'), sheetTitle: $('te-sheet-title'), sheetOrig: $('te-sheet-orig'), preview: $('te-preview'), previewCanvas: $('te-preview-canvas'), text: $('te-text'),
       charWarn: $('te-charwarn'), widthWarn: $('te-widthwarn'), widthWarnText: $('te-widthwarn-text'), fit: $('te-fit'),
@@ -4774,6 +4776,7 @@ function setupImageMode(prefix){
     let state = null, renderSeq = 0, renderTask = null, lastWidth = 0, keepScroll = null;
     const runsCache = new Map(), blocksCache = new Map(), ocrDone = new Set();
     let pending = null, form = null, checkSeq = 0, ocrBusy = false, ocrNote = '';
+    let ocrSeed = new Map();   // erkannter Text aus der letzten Sitzung, wird beim ersten Anzeigen der Seite übernommen
 
     const round1 = n => Math.round(n * 10) / 10;
 
@@ -5026,7 +5029,7 @@ function setupImageMode(prefix){
       }
       return best;
     }
-    function refresh(){ paint(); buildHits(); updateSummary(); }
+    function refresh(){ paint(); buildHits(); updateSummary(); schedulePersist(); }
 
     function updateSummary(){
       const n = edits.length;
@@ -5034,7 +5037,62 @@ function setupImageMode(prefix){
       els.count.textContent = n ? `${n} ${n === 1 ? 'Änderung' : 'Änderungen'}${pages > 1 ? ` auf ${pages} Seiten` : ''}` : 'Noch keine Änderungen';
       els.undo.disabled = !history.length;
       els.save.disabled = !n;
+      els.discard.hidden = !n;
+      els.keepHint.hidden = !n;
+      if (doc) window.dispatchEvent(new CustomEvent('pdfconvert:bearbeitung', { detail: n }));
     }
+
+    /* ----- Zwischenspeichern: Änderungen überstehen Schließen, Neustart und Updates -----
+       Die Original-PDF wird einmal in der Gerätedatenbank abgelegt, der Bearbeitungsstand
+       (Änderungen, Rückgängig-Schritte, erkannter Text, Seite) nach jeder Änderung. */
+    const EDIT_STATE = 'bearbeiten-stand', EDIT_FILE = 'bearbeiten-datei';
+    let persistTimer = null, storedKey = null, persistWarned = false;
+    function collectOcr(){
+      const out = {};
+      runsCache.forEach((runs, pi) => { const o = runs.filter(r => /:o\d+$/.test(String(r.id))); if (o.length) out[pi] = o; });
+      ocrSeed.forEach((runs, pi) => { if (!out[pi]) out[pi] = runs; });
+      return out;
+    }
+    function schedulePersist(){
+      if (!doc || !single.key) return;
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(persistNow, 400);
+    }
+    const plain = v => JSON.parse(JSON.stringify(v));
+    async function persistNow(){
+      clearTimeout(persistTimer); persistTimer = null;
+      if (!doc || !single.key) return;
+      const key = single.key;
+      try {
+        if (!edits.length) {
+          storedKey = null;
+          await Vault.del('kv', EDIT_STATE);
+          await Vault.del('kv', EDIT_FILE);
+          window.dispatchEvent(new CustomEvent('pdfconvert:bearbeitung', { detail: 0 }));
+          return;
+        }
+        const base = { fileKey: key, nextId, pageIndex, flatten: els.flatten.checked, filename: els.filename.value, updated: Date.now() };
+        const cur = edits, hist = history.slice(-20), ocr = collectOcr();
+        if (storedKey !== key) {
+          const f = single.file;
+          await Vault.put('kv', { key, name: f.name, type: 'application/pdf', lastModified: f.lastModified, size: single.bytes.byteLength, data: single.bytes.slice().buffer }, EDIT_FILE);
+          storedKey = key;
+          Vault.persist();
+        }
+        if (single.key !== key) return;   // inzwischen andere PDF geöffnet
+        try { await Vault.put('kv', Object.assign({ edits: cur, history: hist, ocr }, base), EDIT_STATE); }
+        catch (e) { await Vault.put('kv', Object.assign({ edits: plain(cur), history: [], ocr: plain(ocr) }, base), EDIT_STATE); }
+        window.dispatchEvent(new CustomEvent('pdfconvert:bearbeitung', { detail: cur.length }));
+      } catch (e) {
+        if (!persistWarned) {
+          persistWarned = true;
+          toast('Die Änderungen konnten nicht auf dem Gerät zwischengespeichert werden – vermutlich ist der Speicher voll. Speichere die PDF, bevor du die App schließt.', { type: 'error', timeout: 9000 });
+        }
+      }
+    }
+    const flushPersist = () => { if (persistTimer) persistNow(); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPersist(); });
+    addEventListener('pagehide', flushPersist);
     function updatePager(){
       const n = doc ? doc.numPages : 0;
       els.pageinfo.textContent = `Seite ${pageIndex + 1} von ${n}`;
@@ -5090,6 +5148,7 @@ function setupImageMode(prefix){
         if (!runs) {
           runs = (await extractRuns(page)).runs;
           runs.forEach((r, i) => { r.id = pageIndex + ':' + i; });
+          if (ocrSeed.has(pageIndex)) { runs = runs.concat(ocrSeed.get(pageIndex)); ocrSeed.delete(pageIndex); ocrDone.add(pageIndex); }
           runsCache.set(pageIndex, runs);
         }
         if (seq !== renderSeq) return;
@@ -5674,6 +5733,7 @@ function setupImageMode(prefix){
         runsCache.set(pi, (runsCache.get(pi) || []).concat(runs));
         blocksCache.delete(pi);
         ocrDone.add(pi);
+        schedulePersist();
         ocrNote = runs.length
           ? `${runs.length} Textzeilen erkannt. Tippe auf eine Zeile, um sie zu ändern – prüfe den erkannten Text im Eingabefeld.`
           : 'Auf dieser Seite wurde kein Text erkannt. Mit „Text hinzufügen“ kannst du neuen Text einsetzen.';
@@ -5759,8 +5819,10 @@ function setupImageMode(prefix){
     }
 
     /* ----- Ereignisse ----- */
-    els.prev.addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; render(); } });
-    els.next.addEventListener('click', () => { if (doc && pageIndex < doc.numPages - 1) { pageIndex++; render(); } });
+    els.prev.addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; render(); schedulePersist(); } });
+    els.next.addEventListener('click', () => { if (doc && pageIndex < doc.numPages - 1) { pageIndex++; render(); schedulePersist(); } });
+    els.flatten.addEventListener('change', schedulePersist);
+    els.filename.addEventListener('input', schedulePersist);
     function setZoom(idx){
       if (idx < 0 || idx >= ZOOMS.length || idx === zoomIdx) return;
       const w = els.stageWrap, r = els.stage.getBoundingClientRect();
@@ -5797,6 +5859,15 @@ function setupImageMode(prefix){
       openForAdd({ rect: { x: cx - 4, y: cy - 4, w: 8, h: 24 }, px: p0[0], py: p0[1], angle: Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), down: [(p2[0] - p0[0]) / len, (p2[1] - p0[1]) / len] });
     });
     els.undo.addEventListener('click', () => { if (!history.length) return; edits = history.pop(); refresh(); });
+    els.discard.addEventListener('click', () => {
+      if (!edits.length) return;
+      const n = edits.length;
+      pushHistory();
+      edits = [];
+      els.status.className = 'status';
+      refresh();
+      toast(`${n} ${n === 1 ? 'Änderung' : 'Änderungen'} verworfen.`, { id: 'te-discard', action: { label: 'Rückgängig', fn: () => { if (history.length) { edits = history.pop(); refresh(); } } } });
+    });
     els.save.addEventListener('click', save);
     els.ocr.addEventListener('click', runOcr);
 
@@ -5859,7 +5930,8 @@ function setupImageMode(prefix){
     return {
       setDoc(d, offlineHint){
         doc = d; pageIndex = 0; zoomIdx = 0; edits = []; history = []; state = null; lastWidth = 0;
-        runsCache.clear(); blocksCache.clear(); ocrDone.clear(); ocrNote = '';
+        runsCache.clear(); blocksCache.clear(); ocrDone.clear(); ocrSeed.clear(); ocrNote = '';
+        schedulePersist();   // neue PDF: ein gespeicherter Stand der vorigen wird verworfen
         els.ocr.hidden = true;
         els.status.className = 'status';
         els.box.hidden = !d;
@@ -5872,6 +5944,25 @@ function setupImageMode(prefix){
           // direkt zum Editor springen, damit man nicht erst durch die Kopfzeile scrollen muss
           if (isVisible()) setTimeout(() => { try { els.box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* egal */ } }, 120);
         }
+      },
+      // Stand aus der letzten Sitzung übernehmen
+      restore(st){
+        if (!doc || !st || !Array.isArray(st.edits)) return 0;
+        edits = st.edits;
+        history = Array.isArray(st.history) ? st.history : [];
+        nextId = Math.max(+st.nextId || 1, ...edits.map(e => (+e.id || 0) + 1), 1);
+        ocrSeed = new Map(Object.entries(st.ocr || {}).map(([k, v]) => [+k, v]));
+        pageIndex = Math.min(Math.max(0, +st.pageIndex || 0), doc.numPages - 1);
+        els.flatten.checked = !!st.flatten;
+        els.filename.value = st.filename || '';
+        storedKey = single.key;
+        clearTimeout(persistTimer); persistTimer = null;
+        state = null;
+        updateSummary();
+        show(true);
+        showStatus(els.status, `Wiederhergestellt: ${edits.length} ${edits.length === 1 ? 'Änderung' : 'Änderungen'} aus deiner letzten Sitzung. Speichere die PDF, wenn du fertig bist.`, 'ok');
+        window.dispatchEvent(new CustomEvent('pdfconvert:bearbeitung', { detail: edits.length }));
+        return edits.length;
       },
       show,
       hasEdits: () => edits.length > 0
@@ -5974,7 +6065,7 @@ function setupImageMode(prefix){
     sInput.value = '';
     if (f) await loadSingle(f);
   });
-  async function loadSingle(file){
+  async function loadSingle(file, opts = {}){
     showStatus(sStatus, 'PDF wird geladen …');
     let bytes;
     try { bytes = new Uint8Array(await file.arrayBuffer()); }
@@ -5994,7 +6085,8 @@ function setupImageMode(prefix){
       }
     }
     if (single.doc) { try { single.doc.destroy(); } catch (e) { /* egal */ } }
-    Object.assign(single, { file, bytes, pageCount, doc, base: file.name.replace(/\.pdf$/i, '').trim() || 'dokument' });
+    Object.assign(single, { file, bytes, pageCount, doc, base: file.name.replace(/\.pdf$/i, '').trim() || 'dokument',
+      key: opts.key || ('p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)) });
     sFname.textContent = file.name;
     sFsub.textContent = `${pageCount} ${pageCount === 1 ? 'Seite' : 'Seiten'}, ${formatBytes(file.size)}`;
     sDropzone.hidden = true;
@@ -6007,7 +6099,21 @@ function setupImageMode(prefix){
     document.querySelectorAll('#tab-edit .sub-panel .status').forEach(s => { s.className = 'status'; });
     if (offlineHint) showStatus($('ex-status'), offlineHint, 'error');
     editor.setDoc(doc, offlineHint);
+    return opts.restore && doc ? editor.restore(opts.restore) : 0;
   }
+
+  // Bearbeitung aus der letzten Sitzung wiederherstellen (nach Schließen, Neustart oder Update)
+  (async () => {
+    let st = null, f = null;
+    try { [st, f] = await Promise.all([Vault.get('kv', 'bearbeiten-stand'), Vault.get('kv', 'bearbeiten-datei')]); } catch (e) { return; }
+    if (!st || !f || !f.data || !Array.isArray(st.edits) || !st.edits.length || st.fileKey !== f.key || single.file) return;
+    const file = new File([f.data], f.name || 'dokument.pdf', { type: 'application/pdf', lastModified: f.lastModified || Date.now() });
+    const n = await loadSingle(file, { key: f.key, restore: st });
+    if (!n) return;
+    selectTool('text');
+    const onEdit = document.getElementById('tab-edit').classList.contains('active');
+    if (!onEdit) toast(`${n} ${n === 1 ? 'Textänderung' : 'Textänderungen'} an „${file.name}“ wiederhergestellt.`, { id: 'te-restore', timeout: 9000, action: { label: 'Anzeigen', fn: () => selectTab('edit') } });
+  })();
 
   /* ==========================================================
      EXPORTIEREN

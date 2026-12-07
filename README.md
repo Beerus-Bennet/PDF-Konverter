@@ -85,6 +85,10 @@ Schriftgröße (wie auf dem Gerät oder in vier Stufen), Startbereich beim Öffn
 und Randbreite, Dateien zusammenfügen, Texterkennung beim Scannen, Schrift und Seitenzahlen für Markdown-PDFs),
 Markdown-Entwurf löschen und alles zurücksetzen. Gespeichert wird nur auf dem Gerät.
 
+**Text in PDFs bearbeiten:** Die geöffnete PDF und alle Textänderungen (inklusive Rückgängig-Schritten und erkanntem
+Text) werden auf dem Gerät zwischengespeichert und nach Schließen, Neustart oder Update wiederhergestellt, bis man
+„Alle verwerfen“ wählt oder eine andere PDF öffnet.
+
 **Bedienung:** Am oberen und unteren Rand federt der Inhalt kurz nach, statt weit über den Rand gezogen zu werden
 (eigene Federung, das Gummiband des Browsers ist abgeschaltet). Bei „Bewegung reduzieren“ entfällt die Federung.
 
