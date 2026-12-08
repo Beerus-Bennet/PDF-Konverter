@@ -660,6 +660,7 @@
   .md-foot .hint{ margin:0; }
   .te-sum-actions{ display:inline-flex; gap:16px; flex-shrink:0; }
   #te-keep-hint{ margin-top:6px; }
+  .te-file-label{ margin-top:22px; }
   .badge{ display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 6px; margin-left:6px;
     border-radius:999px; background: var(--primary-50); color: var(--primary); font-size:calc(12px * var(--fs)); font-weight:600; }
   .badge:empty{ display:none; }
@@ -933,15 +934,7 @@
             </div>
             <p class="hint" id="te-keep-hint" hidden>Zwischengespeichert auf diesem Gerät, bis du verwirfst oder eine andere PDF öffnest.</p>
 
-            <div class="toggle-row">
-              <span>Alten Text endgültig entfernen<small>Bearbeitete Seiten werden als Bild gespeichert – nötig, wenn der alte Text nicht mehr auslesbar sein darf.</small></span>
-              <label class="switch">
-                <input type="checkbox" id="te-flatten">
-                <span class="track"></span><span class="knob"></span>
-              </label>
-            </div>
-
-            <label class="field-label" for="te-filename">Dateiname</label>
+            <label class="field-label te-file-label" for="te-filename">Dateiname</label>
             <input type="text" id="te-filename" placeholder="bearbeitet">
             <button class="btn" id="te-save" disabled>Änderungen speichern</button>
             <div class="status" id="te-status"></div>
@@ -949,7 +942,7 @@
             <details class="info">
               <summary>So funktioniert die Textbearbeitung</summary>
               <p>Die alte Zeile wird in ihrer Hintergrundfarbe abgedeckt und dein neuer Text an genau dieser Stelle eingesetzt. Größe, Farbe, Schriftart und Fettdruck werden automatisch erkannt und lassen sich anpassen. Für gängige Schriften wie Arial, Calibri, Times New Roman, Cambria, Georgia oder Courier New setzt die App freie Schriften mit gleicher Form und Laufweite ein und bettet sie in die PDF ein. Auf einfarbigem Hintergrund sieht man davon nichts, auf Fotos oder Farbverläufen ist das Abdeckfeld sichtbar.</p>
-              <p>Ohne „Alten Text endgültig entfernen“ bleibt der ursprüngliche Text unsichtbar in der Datei und lässt sich z. B. noch kopieren. Für vertrauliche Daten den Schalter also einschalten.</p>
+              <p>Der ursprüngliche Text bleibt dabei unsichtbar in der Datei und lässt sich z. B. noch kopieren oder durchsuchen. Um vertrauliche Angaben sicher zu entfernen, ist die Textbearbeitung deshalb nicht gedacht.</p>
               <p>Gescannte PDFs enthalten nur Bilder. Tippe dort auf „Text auf dieser Seite erkennen“ – danach lassen sich die erkannten Zeilen genauso ändern. Prüfe den erkannten Text im Eingabefeld, die Erkennung ist nicht immer fehlerfrei.</p>
             </details>
           </div>
@@ -1527,7 +1520,7 @@
 /* ============================================================
    APP-RAHMEN: Version, Hinweise, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '2.6.0';           // gleicher Wert wie in sw.js
+const APP_VERSION = '2.6.1';           // gleicher Wert wie in sw.js
 const CONFIG = window.PDFCONVERT_CONFIG || {};
 document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
 
@@ -4883,7 +4876,7 @@ function setupImageMode(prefix){
       zoomIn: $('te-zoomin'), zoomOut: $('te-zoomout'), zoomInfo: $('te-zoominfo'),
       modeBtns: document.querySelectorAll('#te-mode button'), hint: $('te-hint'),
       stageWrap: $('te-stagewrap'), stage: $('te-stage'), canvas: $('te-canvas'), hits: $('te-hits'), loading: $('te-loading'),
-      count: $('te-count'), undo: $('te-undo'), discard: $('te-discard'), keepHint: $('te-keep-hint'), flatten: $('te-flatten'), filename: $('te-filename'),
+      count: $('te-count'), undo: $('te-undo'), discard: $('te-discard'), keepHint: $('te-keep-hint'), filename: $('te-filename'),
       save: $('te-save'), status: $('te-status'),
       sheet: $('te-sheet'), sheetTitle: $('te-sheet-title'), sheetOrig: $('te-sheet-orig'), preview: $('te-preview'), previewCanvas: $('te-preview-canvas'), text: $('te-text'),
       charWarn: $('te-charwarn'), widthWarn: $('te-widthwarn'), widthWarnText: $('te-widthwarn-text'), fit: $('te-fit'),
@@ -5205,7 +5198,7 @@ function setupImageMode(prefix){
           window.dispatchEvent(new CustomEvent('pdfconvert:bearbeitung', { detail: 0 }));
           return;
         }
-        const base = { fileKey: key, nextId, pageIndex, flatten: els.flatten.checked, filename: els.filename.value, updated: Date.now() };
+        const base = { fileKey: key, nextId, pageIndex, filename: els.filename.value, updated: Date.now() };
         const cur = edits, hist = history.slice(-20), ocr = collectOcr();
         if (storedKey !== key) {
           const f = single.file;
@@ -5938,45 +5931,26 @@ function setupImageMode(prefix){
       showStatus(els.status, 'Wird gespeichert …');
       try {
         const pdf = await loadPdfLib(single.bytes);
-        if (els.flatten.checked) {
-          await Promise.all(edits.filter(e => e.text).map(e => ensureCssFont(e.family, e.bold, e.italic)));
-          const pageNums = [...new Set(edits.map(e => e.pageIndex))].sort((a, b) => a - b);
-          for (const pi of pageNums) {
-            showStatus(els.status, `Seite ${pi + 1} wird neu aufgebaut …`);
-            const page = await doc.getPage(pi + 1);
-            const { canvas, vp } = await renderPageToCanvas(page, safeScale(page, 2.2, 14e6));
-            const ctx = canvas.getContext('2d');
-            edits.filter(e => e.pageIndex === pi).forEach(e => paintEdit(ctx, vp.transform, e));
-            const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-            canvas.width = canvas.height = 0;
-            const img = await pdf.embedJpg(new Uint8Array(await blob.arrayBuffer()));
-            const vp1 = page.getViewport({ scale: 1 });
-            const np = pdf.insertPage(pi, [vp1.width, vp1.height]);
-            np.drawImage(img, { x: 0, y: 0, width: vp1.width, height: vp1.height });
-            pdf.removePage(pi + 1);
-          }
-        } else {
-          const pages = pdf.getPages();
-          const fonts = {};
-          for (const e of edits) {
-            const pg = pages[e.pageIndex];
-            if (e.cover) {
-              const c = e.cover, cs = Math.cos(c.angle), sn = Math.sin(c.angle);
-              for (const cell of coverCells(e)) {
-                pg.drawRectangle({
-                  x: c.x0 + cell.lx * cs - cell.ly * sn, y: c.y0 + cell.lx * sn + cell.ly * cs,
-                  width: cell.w, height: cell.h, rotate: PDFLib.degrees(c.angle * 180 / Math.PI),
-                  color: hexToRgb(cell.color), borderWidth: 0
-                });
-              }
-            }
-            if (e.text) {
-              const font = await embedEditFont(pdf, e.family, e.bold, e.italic, fonts);
-              pg.drawText(toWinAnsi(e.text, fontCharset(font)), {
-                x: e.x, y: e.y, size: e.size, font, color: hexToRgb(e.color),
-                rotate: PDFLib.degrees(e.angle * 180 / Math.PI), lineHeight: leadOf(e)
+        const pages = pdf.getPages();
+        const fonts = {};
+        for (const e of edits) {
+          const pg = pages[e.pageIndex];
+          if (e.cover) {
+            const c = e.cover, cs = Math.cos(c.angle), sn = Math.sin(c.angle);
+            for (const cell of coverCells(e)) {
+              pg.drawRectangle({
+                x: c.x0 + cell.lx * cs - cell.ly * sn, y: c.y0 + cell.lx * sn + cell.ly * cs,
+                width: cell.w, height: cell.h, rotate: PDFLib.degrees(c.angle * 180 / Math.PI),
+                color: hexToRgb(cell.color), borderWidth: 0
               });
             }
+          }
+          if (e.text) {
+            const font = await embedEditFont(pdf, e.family, e.bold, e.italic, fonts);
+            pg.drawText(toWinAnsi(e.text, fontCharset(font)), {
+              x: e.x, y: e.y, size: e.size, font, color: hexToRgb(e.color),
+              rotate: PDFLib.degrees(e.angle * 180 / Math.PI), lineHeight: leadOf(e)
+            });
           }
         }
         const out = await pdf.save();
@@ -5992,7 +5966,6 @@ function setupImageMode(prefix){
     /* ----- Ereignisse ----- */
     els.prev.addEventListener('click', () => { if (pageIndex > 0) { pageIndex--; render(); schedulePersist(); } });
     els.next.addEventListener('click', () => { if (doc && pageIndex < doc.numPages - 1) { pageIndex++; render(); schedulePersist(); } });
-    els.flatten.addEventListener('change', schedulePersist);
     els.filename.addEventListener('input', schedulePersist);
     function setZoom(idx){
       if (idx < 0 || idx >= ZOOMS.length || idx === zoomIdx) return;
@@ -6124,7 +6097,6 @@ function setupImageMode(prefix){
         nextId = Math.max(+st.nextId || 1, ...edits.map(e => (+e.id || 0) + 1), 1);
         ocrSeed = new Map(Object.entries(st.ocr || {}).map(([k, v]) => [+k, v]));
         pageIndex = Math.min(Math.max(0, +st.pageIndex || 0), doc.numPages - 1);
-        els.flatten.checked = !!st.flatten;
         els.filename.value = st.filename || '';
         storedKey = single.key;
         clearTimeout(persistTimer); persistTimer = null;
