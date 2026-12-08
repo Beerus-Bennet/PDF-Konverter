@@ -86,7 +86,10 @@ legen einen weiteren Entwurf an, statt zu überschreiben; unter „Entwürfe“ 
   Schriftzeichen erscheinen als „?“ (Word/HTML übernehmen alles); Bilder werden als Platzhalter gesetzt.
 
 **Video:** Videos und Audiodateien (MP4, MOV, M4V, WebM, MKV, MP3, M4A, AAC, WAV, Ogg, FLAC) in MP3, M4A, WAV, MP4,
-MOV, WebM oder MKV umwandeln, mit Tonqualität bzw. Auflösung (Original, 1080p, 720p, 480p). Passen Bild- und Tonformat
+MOV, WebM oder MKV umwandeln, mit Tonqualität bzw. Auflösung (Original, 4K/2160p, 2K/1440p, 1080p, 720p, 480p –
+bezogen auf die kurze Seite, also auch für Hochformat-Videos; kleinere Originale werden hochgerechnet). Schon beim
+Einfügen zeigt die App je Datei und insgesamt die voraussichtliche Größe der neuen Datei; dieselbe Planung legt die
+Bitraten der Umwandlung fest, daher liegt die Schätzung meist nur wenige Prozent daneben. Passen Bild- und Tonformat
 schon zum Ziel, wird nur der Container gewechselt (schnell, verlustfrei); sonst kodiert die App mit WebCodecs auf der
 Video-Hardware des Geräts neu (Mediabunny). MP3 bzw. AAC kodieren LAME/FFmpeg als WebAssembly, wo der Browser es
 nicht selbst kann. MP4/MOV werden immer mit H.264/HEVC und AAC/MP3 erzeugt, damit sie überall laufen. Links von YouTube,
