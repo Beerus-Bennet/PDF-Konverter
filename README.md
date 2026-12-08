@@ -1,6 +1,7 @@
-# PDFConvert.net
+# Uni-Kon.net
 
-Progressive Web App zum Erstellen, Bearbeiten, Umwandeln und Scannen von PDFs – mit Texterkennung (OCR).
+Progressive Web App zum Erstellen, Bearbeiten, Umwandeln und Scannen von PDFs – mit Texterkennung (OCR) –
+und zum Umwandeln von Videos und Audiodateien (MP3, M4A, WAV, MP4, MOV, WebM, MKV).
 Alles läuft lokal im Browser: **kein Upload, kein Konto, keine Cookies, keine Verbindungen zu fremden
 Servern** und nach dem ersten Öffnen **vollständig offline** nutzbar (einschließlich Texterkennung).
 
@@ -13,8 +14,9 @@ Servern** und nach dem ersten Öffnen **vollständig offline** nutzbar (einschli
    tatsächliche Verarbeitung. Bitte rechtlich prüfen lassen und bei einem anderen Hosting-Anbieter
    `hosting` in `config.js` anpassen.
 3. **Lizenzen:** Alle verwendeten Bibliotheken und Schriften sind Open Source mit gewerblich nutzbaren
-   Lizenzen (MIT, Apache-2.0, BSD, SIL OFL). Die Lizenztexte liegen in `vendor/` und sind in der App unter
-   Info → Open-Source-Lizenzen verlinkt – bitte nicht entfernen.
+   Lizenzen (MIT, Apache-2.0, BSD, SIL OFL, MPL-2.0). Die MP3- und AAC-Encoder des Video-Konverters enthalten
+   LAME bzw. FFmpeg (LGPL); sie liegen als eigene, austauschbare Dateien in `vendor/mediabunny/`. Die Lizenztexte
+   liegen in `vendor/` und sind in der App unter Info → Open-Source-Lizenzen verlinkt – bitte nicht entfernen.
 
 ## Dateien
 
@@ -25,7 +27,8 @@ Servern** und nach dem ersten Öffnen **vollständig offline** nutzbar (einschli
 | `sw.js` | Service Worker: Offline-Speicher und Updates |
 | `manifest.json` | Name, Farben, Symbole und Verknüpfungen der installierten App |
 | `icons/` | App-Symbole (Favicon, 192/512 px, Android „maskable“, iPhone-Homescreen) |
-| `vendor/` | lokal eingebundene Bibliotheken und Schriften inkl. Lizenzen (PDF.js, pdf-lib, Tesseract.js, SheetJS, Mammoth, JSZip, Inter, Space Grotesk) |
+| `start/` | Startbildschirm: `start.js`, `start.css` und Vorschaubilder der Bereiche (`shots/`, hell und dunkel) |
+| `vendor/` | lokal eingebundene Bibliotheken und Schriften inkl. Lizenzen (PDF.js, pdf-lib, Tesseract.js, SheetJS, Mammoth, JSZip, Mediabunny, three.js, Inter, Space Grotesk) |
 | `.nojekyll` | sorgt dafür, dass GitHub Pages alle Dateien unverändert ausliefert |
 
 ## Hosten auf GitHub Pages
@@ -45,12 +48,18 @@ sonst werden die großen Bibliotheken nicht bei jedem Update neu geladen.
 
 ## Offline-Betrieb
 
-- Beim ersten Öffnen speichert der Service Worker App, Bibliotheken und Schriften (ca. 5 MB).
+- Beim ersten Öffnen speichert der Service Worker App, Bibliotheken und Schriften (ca. 9 MB inkl. Video-Konverter).
 - Die Texterkennung (ca. 5 MB) wird danach im Hintergrund geladen.
 - Den Stand zeigt die App unter „Über die App“ (Link unten auf jeder Seite oder in den Einstellungen):
   „Offline-Betrieb“ und „Texterkennung offline“.
 
 ## Funktionen
+
+**Startbildschirm:** „Willkommen“ in einem Lichtring aus Partikeln (three.js/WebGL). Nach dem Wischen kippt der Ring
+zur Bühne, über der die fünf Bereiche als Bildschirmseiten schweben; Antippen oder „Öffnen“ vergrößert die Seite und
+wechselt in den Bereich. Am Laptop links Text und Bereichsliste, rechts das Karussell (Klick, Pfeiltasten, Mausrad).
+Über das Logo oben links kommt man jederzeit zurück; in den Einstellungen lässt sich die Begrüßung abschalten.
+Die Vorschaubilder in `start/shots/` stammen aus der App – nach größeren Änderungen an einem Bereich neu aufnehmen.
 
 **Umwandeln:** Bilder (JPG, PNG, WEBP, GIF, BMP), TXT, Markdown (formatiert), CSV/JSON, DOCX, XLSX und PDFs
 zu einer PDF oder zu einzelnen PDFs (ZIP). Dateien per Auswahl oder Drag & Drop. Fotos wahlweise auf A4 mit
@@ -76,12 +85,19 @@ legen einen weiteren Entwurf an, statt zu überschreiben; unter „Entwürfe“ 
   Zitate, Code, Tabellen mit Ausrichtung, Trennlinien. Grenzen: In der PDF entfallen Emojis und seltene
   Schriftzeichen erscheinen als „?“ (Word/HTML übernehmen alles); Bilder werden als Platzhalter gesetzt.
 
+**Video:** Videos und Audiodateien (MP4, MOV, M4V, WebM, MKV, MP3, M4A, AAC, WAV, Ogg, FLAC) in MP3, M4A, WAV, MP4,
+MOV, WebM oder MKV umwandeln, mit Tonqualität bzw. Auflösung (Original, 1080p, 720p, 480p). Passen Bild- und Tonformat
+schon zum Ziel, wird nur der Container gewechselt (schnell, verlustfrei); sonst kodiert die App mit WebCodecs auf der
+Video-Hardware des Geräts neu (Mediabunny). MP3 bzw. AAC kodieren LAME/FFmpeg als WebAssembly, wo der Browser es
+nicht selbst kann. MP4/MOV werden immer mit H.264/HEVC und AAC/MP3 erzeugt, damit sie überall laufen. Links von YouTube,
+Instagram & Co. werden bewusst nicht unterstützt (Nutzungsbedingungen der Plattformen, App-Store-Richtlinie 5.2.3).
+
 **Scannen:** Fotos aufnehmen oder aus der Galerie wählen, Reihenfolge festlegen, optional optimieren,
 A4 mit einstellbarem weißem Rand oder Vollbild wählen, als durchsuchbare PDF speichern. Die Seiten der
 Warteschlange bleiben auf dem Gerät gespeichert, bis sie geleert wird – auch nach einem Neustart.
 
 **Einstellungen (Zahnrad oben rechts):** Erscheinungsbild (automatisch wie das Gerät, hell oder dunkel),
-Schriftgröße (wie auf dem Gerät oder in vier Stufen), Startbereich beim Öffnen, Standardwerte (Fotos A4/Vollbild
+Schriftgröße (wie auf dem Gerät oder in vier Stufen), Begrüßung mit Bereichsauswahl an/aus, Startbereich beim Öffnen, Standardwerte (Fotos A4/Vollbild
 und Randbreite, Dateien zusammenfügen, Texterkennung beim Scannen, Schrift und Seitenzahlen für Markdown-PDFs),
 Markdown-Entwurf löschen und alles zurücksetzen. Gespeichert wird nur auf dem Gerät.
 

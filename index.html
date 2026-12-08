@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>PDFConvert.net – PDF-Werkzeug</title>
-<meta name="description" content="PDFs erstellen, bearbeiten, umwandeln und scannen – mit Texterkennung. Alles läuft lokal auf deinem Gerät: kein Upload, kein Konto, auch offline.">
+<title>Uni-Kon.net – PDF- und Video-Werkzeug</title>
+<script type="importmap">{ "imports": { "mediabunny": "./vendor/mediabunny/mediabunny.min.mjs" } }</script>
+<meta name="description" content="PDFs erstellen, bearbeiten, umwandeln und scannen, Videos in MP3 und andere Formate umwandeln – mit Texterkennung. Alles läuft lokal auf deinem Gerät: kein Upload, kein Konto, auch offline.">
 <meta name="theme-color" content="#0F172A">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
@@ -14,8 +15,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="PDFConvert.net">
-<meta name="application-name" content="PDFConvert.net">
+<meta name="apple-mobile-web-app-title" content="Uni-Kon.net">
+<meta name="application-name" content="Uni-Kon.net">
 <link rel="preload" href="./vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* Schrift liegt lokal (vendor/fonts) – keine Anfragen an Google, funktioniert offline */
@@ -135,6 +136,8 @@
   }
   .brand{ display:flex; align-items:center; gap:10px; height: var(--appbar-h); }
   .brand-logo{ width:30px; height:30px; border-radius:8px; display:block; flex-shrink:0; }
+  .brand-home{ padding:0; border:0; background:none; border-radius:8px; cursor:pointer; flex-shrink:0; }
+  .brand .wordmark{ cursor:pointer; }
   .wordmark{ margin:0; font-size:calc(17px * var(--fs)); font-weight:600; letter-spacing:-.01em; color:#fff; line-height:1; }
   .wordmark .tld{ color: rgba(255,255,255,.5); font-weight:500; }
   .hdr-actions{ margin-left:auto; display:flex; align-items:center; gap:4px; }
@@ -370,6 +373,16 @@
   .seg-mini button.active{ background: var(--seg-active); color: var(--text); font-weight:600; box-shadow: 0 1px 2px rgba(15,23,42,.12), 0 0 0 .5px rgba(15,23,42,.05); }
   .seg-full{ display:flex; width:100%; }
   .seg-full button{ flex:1; }
+
+  /* ---------- Video ---------- */
+  .vfmt{ display:grid; grid-template-columns:auto 1fr; align-items:center; gap:8px 10px; }
+  .vfmt-label{ font-size:calc(12.5px * var(--fs)); font-weight:600; color: var(--text-3); }
+  .vprog{ margin-top:12px; }
+  #video-status{ white-space:pre-line; }
+  .vprog-bar{ height:8px; border-radius:99px; background: var(--seg-bg); overflow:hidden; }
+  .vprog-bar span{ display:block; height:100%; width:0; border-radius:inherit; background: var(--primary); transition: width .25s ease; }
+  .vprog-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px; font-size:calc(13.5px * var(--fs)); color: var(--text-2); }
+  .vprog-row span{ font-variant-numeric: tabular-nums; }
 
   /* ---------- Text-Editor ---------- */
   #te-editor{ scroll-margin-top: calc(var(--top) + 8px); }
@@ -740,16 +753,24 @@
     }
     r.style.setProperty('--fs', f);
   } catch (e) { /* ohne Speicher: Standard */ }
+  // Begrüßung mit Bereichsauswahl – nicht bei Direktsprüngen (?tab=…, #info) und wenn abgeschaltet
+  try {
+    var st = {}; try { st = JSON.parse(localStorage.getItem('pdfconvert:einstellungen') || '{}'); } catch (e) { st = {}; }
+    if (st.intro !== false && !/[?&]tab=/.test(location.search) && location.hash !== '#info') document.documentElement.classList.add('intro-open');
+  } catch (e) { /* ohne Begrüßung */ }
 })();
 </script>
+<link rel="stylesheet" href="./start/start.css">
 </head>
 <body>
+<div id="intro"></div>
+<script src="./start/start.js"></script>
 <div class="shell">
 
   <header class="appbar">
     <div class="brand">
-      <img class="brand-logo" src="./icons/favicon.svg" alt="" width="30" height="30">
-      <h1 class="wordmark">PDFConvert<span class="tld">.net</span></h1>
+      <button type="button" class="brand-home" id="brand-home" aria-label="Alle Bereiche zeigen" title="Alle Bereiche"><img class="brand-logo" src="./icons/favicon.svg" alt="" width="30" height="30"></button>
+      <h1 class="wordmark">Uni-Kon<span class="tld">.net</span></h1>
       <div class="hdr-actions">
         <span class="net-chip" id="net-chip" hidden>Offline</span>
         <button type="button" class="hdr-btn" id="settings-open" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -806,7 +827,7 @@
       <p class="hint" id="convert-merge-hint">Ergebnis: eine gemeinsame PDF-Datei in der angezeigten Reihenfolge.</p>
 
       <label class="field-label" for="convert-filename" id="convert-filename-label">Dateiname</label>
-      <input type="text" id="convert-filename" placeholder="pdfconvert">
+      <input type="text" id="convert-filename" placeholder="uni-kon">
 
       <button class="btn" id="convert-run" disabled>PDF erstellen</button>
       <div class="status" id="convert-status"></div>
@@ -1025,7 +1046,7 @@
 
           <details class="info">
             <summary>Wie genau wird umgewandelt?</summary>
-            <p>Eine PDF speichert Text als einzelne Schnipsel mit Position – nicht als Absätze oder Tabellen. PDFConvert.net setzt Zeilen, Absätze, Überschriften und Tabellen anhand der Abstände wieder zusammen. Bei Briefen, Rechnungen, Berichten und Tabellen klappt das gut. Mehrspaltige Layouts (z. B. Zeitungen) und Bilder innerhalb der PDF werden nicht nachgebaut.</p>
+            <p>Eine PDF speichert Text als einzelne Schnipsel mit Position – nicht als Absätze oder Tabellen. Uni-Kon.net setzt Zeilen, Absätze, Überschriften und Tabellen anhand der Abstände wieder zusammen. Bei Briefen, Rechnungen, Berichten und Tabellen klappt das gut. Mehrspaltige Layouts (z. B. Zeitungen) und Bilder innerhalb der PDF werden nicht nachgebaut.</p>
             <p>Gescannte PDFs bestehen nur aus Bildern. Für Word, Excel, CSV und Text liest die Texterkennung den Text aus den Bildern – das klappt bei sauberen Scans sehr gut, ist aber nicht immer fehlerfrei. Mit „Durchsuchbar“ bekommst du die PDF unverändert zurück, nur mit einer unsichtbaren Textebene zum Suchen, Markieren und Kopieren.</p>
           </details>
         </div>
@@ -1237,6 +1258,73 @@
       <div class="status" id="scan-status"></div>
     </section>
 
+    <!-- ================= TAB: VIDEO ================= -->
+    <section id="tab-video" class="tabpanel">
+      <p class="section-title">Videos umwandeln</p>
+      <p class="section-sub">Videos und Audiodateien in MP3, M4A, WAV, MP4, MOV, WebM oder MKV umwandeln – direkt auf dem Gerät.</p>
+
+      <details class="info">
+        <summary>Was funktioniert wie gut?</summary>
+        <p>Gelesen werden MP4, MOV (auch iPhone-Videos), M4V, WebM, MKV, MP3, M4A, AAC, WAV, Ogg und FLAC. Passen Bild- und Tonformat schon zum Ziel (z. B. MOV → MP4), wird nur der Container gewechselt – das geht in Sekunden und ohne Qualitätsverlust. Sonst wird neu kodiert; dafür nutzt die App die Video-Hardware deines Geräts. Lange oder sehr hoch aufgelöste Videos brauchen dann etwas Zeit und viel Arbeitsspeicher. WebM wird je nach Gerät mit VP8/VP9/AV1 erzeugt; kann dein Gerät dafür keinen Ton kodieren, bleibt das Video stumm – nimm dann MP4. Videos von YouTube oder Instagram lassen sich nur umwandeln, wenn du sie dort selbst herunterladen darfst (z. B. eigene Videos aus YouTube Studio oder Reels mit Download-Knopf).</p>
+      </details>
+
+      <div class="dropzone" id="video-dropzone" role="button" tabindex="0">
+        <div class="dz-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></div>
+        <strong>Videos auswählen<span class="dz-drag"> oder hierher ziehen</span></strong>
+        <span>MP4 · MOV · WebM · MKV · MP3 · M4A · WAV</span>
+      </div>
+      <input type="file" id="video-input" multiple accept="video/*,audio/*,.mp4,.m4v,.mov,.webm,.mkv,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac">
+
+      <ul class="filelist" id="video-filelist"></ul>
+      <p class="empty-note" id="video-empty">Noch keine Videos ausgewählt.</p>
+
+      <p class="field-label">Zielformat</p>
+      <div class="vfmt" id="video-format" role="radiogroup" aria-label="Zielformat">
+        <span class="vfmt-label">Nur Ton</span>
+        <div class="seg-mini seg-full">
+          <button type="button" role="radio" data-fmt="mp3" class="active" aria-checked="true">MP3</button>
+          <button type="button" role="radio" data-fmt="m4a" aria-checked="false">M4A</button>
+          <button type="button" role="radio" data-fmt="wav" aria-checked="false">WAV</button>
+        </div>
+        <span class="vfmt-label">Video</span>
+        <div class="seg-mini seg-full">
+          <button type="button" role="radio" data-fmt="mp4" aria-checked="false">MP4</button>
+          <button type="button" role="radio" data-fmt="mov" aria-checked="false">MOV</button>
+          <button type="button" role="radio" data-fmt="webm" aria-checked="false">WebM</button>
+          <button type="button" role="radio" data-fmt="mkv" aria-checked="false">MKV</button>
+        </div>
+      </div>
+      <p class="hint" id="video-format-hint"></p>
+
+      <div id="video-bitrate-wrap">
+        <p class="field-label">Tonqualität</p>
+        <div class="seg-mini seg-full" id="video-bitrate" role="group" aria-label="Tonqualität">
+          <button type="button" data-v="128">128 kbit/s</button>
+          <button type="button" data-v="192" class="active">192 kbit/s</button>
+          <button type="button" data-v="320">320 kbit/s</button>
+        </div>
+      </div>
+      <div id="video-res-wrap" hidden>
+        <p class="field-label">Auflösung</p>
+        <div class="seg-mini seg-full" id="video-res" role="group" aria-label="Auflösung">
+          <button type="button" data-v="0" class="active">Original</button>
+          <button type="button" data-v="1080">1080p</button>
+          <button type="button" data-v="720">720p</button>
+          <button type="button" data-v="480">480p</button>
+        </div>
+      </div>
+
+      <label class="field-label" for="video-filename" id="video-filename-label">Dateiname</label>
+      <input type="text" id="video-filename" placeholder="uni-kon-video">
+
+      <button class="btn" id="video-run" disabled>Umwandeln</button>
+      <div class="vprog" id="video-progress" hidden>
+        <div class="vprog-bar"><span id="video-progress-bar"></span></div>
+        <div class="vprog-row"><span id="video-progress-text">Wird vorbereitet …</span><button type="button" class="linkbtn" id="video-cancel">Abbrechen</button></div>
+      </div>
+      <div class="status" id="video-status"></div>
+    </section>
+
   </main>
 
   <footer class="app-foot">
@@ -1265,6 +1353,10 @@
     <button data-tab="scan">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="12" r="3.5"/></svg>
       Scannen
+    </button>
+    <button data-tab="video">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="14" rx="2.5"/><path d="m17.5 10 4-2.5v9l-4-2.5"/><path d="M8.5 9.5v5l4-2.5z"/></svg>
+      Video
     </button>
   </nav>
 </div>
@@ -1306,12 +1398,17 @@
 
       <p class="set-group">Beim Öffnen</p>
       <div class="card">
-        <label class="card-title" for="set-start" style="display:block">Startbereich</label>
+        <div class="set-row">
+          <span>Begrüßung mit Bereichsauswahl<small>Lichtring und alle Bereiche zum Antippen. Über das Logo oben links kommst du jederzeit dorthin zurück.</small></span>
+          <label class="switch"><input type="checkbox" id="set-intro"><span class="track"></span><span class="knob"></span></label>
+        </div>
+        <label class="card-title" for="set-start" style="display:block;margin-top:14px">Startbereich</label>
         <select id="set-start">
           <option value="convert">Umwandeln</option>
           <option value="edit">Bearbeiten</option>
           <option value="md">Markdown</option>
           <option value="scan">Scannen</option>
+          <option value="video">Video</option>
           <option value="last">Zuletzt genutzter Bereich</option>
         </select>
       </div>
@@ -1373,7 +1470,7 @@
         <button type="button" class="set-link" data-info="imprint">Impressum<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
         <button type="button" class="set-link" data-info="licenses">Open-Source-Lizenzen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
-      <p class="set-ver">PDFConvert.net · Version <span class="app-version"></span></p>
+      <p class="set-ver">Uni-Kon.net · Version <span class="app-version"></span></p>
     </div>
   </div>
 </div>
@@ -1389,7 +1486,7 @@
       <section class="card" id="info-about">
         <div class="about-head">
           <img src="./icons/favicon.svg" width="48" height="48" alt="">
-          <div><p class="about-name">PDFConvert.net</p><p class="about-ver">Version <span class="app-version"></span></p></div>
+          <div><p class="about-name">Uni-Kon.net</p><p class="about-ver">Version <span class="app-version"></span></p></div>
         </div>
         <ul class="statuslist">
           <li id="st-offline"><span class="sdot"></span><span>Offline-Betrieb</span><b>wird geprüft …</b></li>
@@ -1414,7 +1511,7 @@
       <details class="card legal" id="info-privacy"><summary>Datenschutzerklärung</summary><div class="legal-body" id="privacy-body"></div></details>
       <details class="card legal" id="info-help"><summary>Hilfe &amp; häufige Fragen</summary><div class="legal-body">
         <h3>Werden meine Dateien hochgeladen?</h3>
-        <p>Nein. Umwandeln, Bearbeiten, Exportieren und die Texterkennung laufen vollständig in deinem Browser. Deine Dateien verlassen dein Gerät nicht.</p>
+        <p>Nein. Umwandeln, Bearbeiten, Exportieren, die Video-Umwandlung und die Texterkennung laufen vollständig in deinem Browser. Deine Dateien verlassen dein Gerät nicht.</p>
         <h3>Funktioniert die App ohne Internet?</h3>
         <p>Ja. Nach dem ersten Öffnen speichert die App alle benötigten Programmteile auf deinem Gerät. Den Stand siehst du oben unter „Offline-Betrieb“. Die Texterkennung wird einmalig im Hintergrund geladen (ca. 5 MB).</p>
         <h3>Wie installiere ich die App?</h3>
@@ -1520,7 +1617,7 @@
 /* ============================================================
    APP-RAHMEN: Version, Hinweise, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '2.6.1';           // gleicher Wert wie in sw.js
+const APP_VERSION = '2.7.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PDFCONVERT_CONFIG || {};
 document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
 
@@ -1581,7 +1678,7 @@ const Vault = (() => {
 /* ---------- Einstellungen (werden nur auf diesem Gerät gespeichert) ---------- */
 const SETTINGS_KEY = 'pdfconvert:einstellungen';
 const SETTINGS_DEFAULT = {
-  theme: 'system', fontAuto: true, fontScale: 1, start: 'convert',
+  theme: 'system', fontAuto: true, fontScale: 1, start: 'convert', intro: true,
   photoMode: 'a4', photoMargin: 8, merge: true, scanOcr: true, mdFamily: 'sans', mdPageNumbers: true
 };
 const Settings = (() => {
@@ -1752,7 +1849,7 @@ if ('serviceWorker' in navigator) {
   });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) { askSw('warm-ocr'); return; }   // erste Installation: kein Update
-    toast('Eine neue Version von PDFConvert.net ist verfügbar.', { id: 'update', timeout: 0, action: { label: 'Neu laden', fn: () => location.reload() } });
+    toast('Eine neue Version von Uni-Kon.net ist verfügbar.', { id: 'update', timeout: 0, action: { label: 'Neu laden', fn: () => location.reload() } });
   });
   window.addEventListener('load', async () => {
     try {
@@ -1785,7 +1882,7 @@ function renderInstall(){
   installHint.hidden = !hint;
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; renderInstall(); });
-window.addEventListener('appinstalled', () => { installPrompt = null; renderInstall(); toast('PDFConvert.net wurde installiert.'); });
+window.addEventListener('appinstalled', () => { installPrompt = null; renderInstall(); toast('Uni-Kon.net wurde installiert.'); });
 installBtn.addEventListener('click', async () => {
   if (!installPrompt) return;
   installPrompt.prompt();
@@ -1868,6 +1965,7 @@ const settingsEl = document.getElementById('settings');
       : 'Nutzt die Standardgröße deines Browsers.';
     segActive('set-font', Settings.get('fontScale'));
     $('set-start').value = Settings.get('start');
+    $('set-intro').checked = Settings.get('intro') !== false;
     $('set-merge').checked = !!Settings.get('merge');
     $('set-scanocr').checked = !!Settings.get('scanOcr');
     segActive('set-mdfamily', Settings.get('mdFamily'));
@@ -1880,6 +1978,7 @@ const settingsEl = document.getElementById('settings');
   });
   document.querySelectorAll('#set-font button').forEach(b => b.addEventListener('click', () => Settings.set('fontScale', +b.dataset.v)));
   $('set-start').addEventListener('change', e => Settings.set('start', e.target.value));
+  $('set-intro').addEventListener('change', e => Settings.set('intro', e.target.checked));
   $('set-merge').addEventListener('change', e => Settings.set('merge', e.target.checked));
   $('set-scanocr').addEventListener('change', e => Settings.set('scanOcr', e.target.checked));
   document.querySelectorAll('#set-mdfamily button').forEach(b => b.addEventListener('click', () => Settings.set('mdFamily', b.dataset.v)));
@@ -1973,7 +2072,7 @@ const settingsEl = document.getElementById('settings');
   const hostName = escHtml(host.name || 'unseren Hosting-Anbieter');
   document.getElementById('privacy-body').innerHTML =
     '<h3>1. Verantwortlicher</h3>' + who +
-    '<h3>2. Verarbeitung deiner Dateien</h3><p>Alle Funktionen – Umwandeln, Bearbeiten, Exportieren, Scannen und Texterkennung – laufen ausschließlich lokal in deinem Browser. Die Inhalte deiner Dateien werden zu keinem Zeitpunkt an uns oder an Dritte übertragen und von uns nicht gespeichert. Sie befinden sich nur während der Bearbeitung im Arbeitsspeicher deines Geräts.</p>' +
+    '<h3>2. Verarbeitung deiner Dateien</h3><p>Alle Funktionen – Umwandeln, Bearbeiten, Exportieren, Scannen, Texterkennung und Video-Umwandlung – laufen ausschließlich lokal in deinem Browser. Die Inhalte deiner Dateien werden zu keinem Zeitpunkt an uns oder an Dritte übertragen und von uns nicht gespeichert. Sie befinden sich nur während der Bearbeitung im Arbeitsspeicher deines Geräts.</p>' +
     '<h3>3. Bereitstellung der App (Server-Logdateien)</h3><p>Die App wird über ' + hostName + (host.anbieter ? ' (' + escHtml(host.anbieter) + ')' : '') + ' ausgeliefert. Beim Abruf verarbeitet der Hosting-Anbieter technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, abgerufene Datei, übertragene Datenmenge, Browser und Betriebssystem sowie ggf. die zuvor besuchte Seite. Dies dient der Auslieferung und der Sicherheit des Angebots (Art. 6 Abs. 1 lit. f DSGVO). Werden dabei Daten in die USA übermittelt, geschieht dies auf Grundlage des Angemessenheitsbeschlusses zum EU-US Data Privacy Framework (Art. 45 DSGVO) bzw. von Standardvertragsklauseln (Art. 46 DSGVO).' +
       (host.datenschutz ? ' Weitere Informationen: <a href="' + escHtml(host.datenschutz) + '" target="_blank" rel="noopener">Datenschutzhinweise des Hosting-Anbieters</a>.' : '') + '</p>' +
     '<h3>4. Speicherung auf deinem Gerät</h3><p>Damit die App offline funktioniert, legt dein Browser die Programmdateien im App-Speicher (Service Worker/Cache) ab; die Sprachdaten der Texterkennung werden zusätzlich in der Browser-Datenbank (IndexedDB) gespeichert. Außerdem speichert die App im lokalen Speicher des Browsers (localStorage) deine Einstellungen (z. B. Erscheinungsbild, Schriftgröße und Standardwerte), den zuletzt genutzten Bereich, ob der Hinweis „offline verfügbar“ bereits angezeigt wurde und den gerade bearbeiteten Markdown-Text. In der Browser-Datenbank (IndexedDB) liegen außerdem deine Markdown-Entwürfe, die Fotos in der Scan-Warteschlange und – sobald du im Bereich „Bearbeiten“ Text änderst – eine Kopie dieser PDF mit deinen Änderungen, damit nichts verloren geht, wenn die App geschlossen, das Gerät neu gestartet oder die App aktualisiert wird. Diese Daten verlassen dein Gerät nicht. Entwürfe löschst du im Markdown-Bereich unter „Entwürfe“ oder alle auf einmal in den Einstellungen (Zahnrad oben rechts), gescannte Seiten mit „Warteschlange leeren“, PDF-Änderungen mit „Alle verwerfen“ oder indem du eine andere PDF öffnest; die Einstellungen lassen sich dort zurücksetzen. Die Speicherung ist für den von dir gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Website-Daten in deinem Browser oder durch Entfernen der App löschen.</p>' +
@@ -1994,12 +2093,16 @@ const settingsEl = document.getElementById('settings');
     ['PDF.js Standardschriften (Foxit, Liberation)', 'Foxit / Red Hat', 'BSD bzw. SIL OFL 1.1', 'vendor/pdfjs/standard_fonts/LICENSE_FOXIT.txt'],
     ['Schrift „Inter“', 'Rasmus Andersson', 'SIL OFL 1.1', 'vendor/fonts/LICENSE-Inter.txt'],
     ['Schriften zum Bearbeiten: Liberation Sans/Serif/Mono, Carlito, Caladea, Gelasio, Open Sans, Roboto, Montserrat, Latin Modern (angepasst)', 'Red Hat, Google, tyPoland, Huerta Tipografía, SorkinType, JulietaUla, GUST u. a.', 'SIL OFL 1.1, Apache-2.0, GUST Font License', 'vendor/fonts/pdf/LICENSE.txt'],
-    ['@pdf-lib/fontkit 1.1.1', 'Devon Govett, Andrew Dillon', 'MIT', 'vendor/pdf-lib/LICENSE-fontkit.txt']
+    ['@pdf-lib/fontkit 1.1.1', 'Devon Govett, Andrew Dillon', 'MIT', 'vendor/pdf-lib/LICENSE-fontkit.txt'],
+    ['Mediabunny 1.66.5 (Video-Konverter) mit @mediabunny/mp3-encoder und @mediabunny/aac-encoder', 'Vanilagy u. a.', 'MPL-2.0', 'vendor/mediabunny/LICENSE.txt'],
+    ['LAME MP3-Encoder (als WebAssembly in @mediabunny/mp3-encoder, Quelltext: lame.sourceforge.io)', 'LAME-Projekt', 'LGPL-2.0', 'vendor/mediabunny/LICENSE-LAME.txt'],
+    ['FFmpeg libavcodec AAC-Encoder (als WebAssembly in @mediabunny/aac-encoder, Quelltext: ffmpeg.org)', 'FFmpeg-Projekt', 'LGPL-2.1', 'vendor/mediabunny/LICENSE-FFmpeg.txt'],
+    ['three.js r128 (Startbildschirm)', 'three.js-Autoren', 'MIT', 'vendor/three/LICENSE.txt']
   ];
   document.getElementById('licenses-body').innerHTML =
-    '<p>PDFConvert.net nutzt die folgende Open-Source-Software. Vielen Dank an alle Beteiligten.</p><ul class="lic">' +
+    '<p>Uni-Kon.net nutzt die folgende Open-Source-Software. Vielen Dank an alle Beteiligten.</p><ul class="lic">' +
     LIBS.map(l => `<li><b>${escHtml(l[0])}</b><br><span class="muted">${escHtml(l[1])} · ${escHtml(l[2])} · <a href="./${l[3]}" target="_blank" rel="noopener">Lizenztext</a></span></li>`).join('') + '</ul>';
-  if (!hasImprint) console.warn('PDFConvert.net: Impressum unvollständig – bitte config.js ausfüllen.');
+  if (!hasImprint) console.warn('Uni-Kon.net: Impressum unvollständig – bitte config.js ausfüllen.');
 })();
 if (location.hash === '#info') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } openInfo('about'); }
 
@@ -3733,7 +3836,7 @@ function mdToHtmlDocument(blocks, title){
   .md-img{ color:var(--muted); font-style:italic; }
   @media print{ body{ font-size:11pt; } main{ max-width:none; padding:0; } a{ color:inherit; } pre, table, blockquote{ break-inside:avoid; } }`;
   return '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    `<meta name="generator" content="PDFConvert.net">\n<title>${escHtml(title || 'Dokument')}</title>\n<style>${css}\n</style>\n</head>\n<body>\n<main>\n` +
+    `<meta name="generator" content="Uni-Kon.net">\n<title>${escHtml(title || 'Dokument')}</title>\n<style>${css}\n</style>\n</head>\n<body>\n<main>\n` +
     mdBlocksHtml(blocks, {}) + '\n</main>\n</body>\n</html>\n';
 }
 
@@ -4100,8 +4203,8 @@ async function mdToPdf(blocks, opts = {}){
   if (outline.length >= 2) addPdfOutline(pdf, outline);
   const title = opts.title || MD.title(blocks);
   if (title) pdf.setTitle(title, { showInWindowTitleBar: true });
-  pdf.setCreator('PDFConvert.net');
-  pdf.setProducer('PDFConvert.net');
+  pdf.setCreator('Uni-Kon.net');
+  pdf.setProducer('Uni-Kon.net');
   return pdf;
 }
 
@@ -4314,7 +4417,7 @@ async function mdToDocx(blocks, opts = {}){
     '</Relationships>');
   zip.file('docProps/core.xml', XML_HEAD +
     '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
-    `<dc:title>${xmlEsc(title)}</dc:title><dc:creator>PDFConvert.net</dc:creator>` +
+    `<dc:title>${xmlEsc(title)}</dc:title><dc:creator>Uni-Kon.net</dc:creator>` +
     `<dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</dcterms:created></cp:coreProperties>`);
   zip.file('word/_rels/document.xml.rels', XML_HEAD + `<Relationships xmlns="${REL_NS}">` +
     `<Relationship Id="rId1" Type="${OFFICE_REL}/styles" Target="styles.xml"/>` +
@@ -4703,13 +4806,13 @@ function setupImageMode(prefix){
       : 'Ergebnis: jede Datei wird eine eigene PDF (bei mehreren Dateien als ZIP).';
     if (mergeToggle.checked) {
       filenameLabel.textContent = 'Dateiname (PDF)';
-      filenameInput.placeholder = 'pdfconvert';
+      filenameInput.placeholder = 'uni-kon';
     } else if (items.length > 1) {
       filenameLabel.textContent = 'Dateiname (ZIP)';
-      filenameInput.placeholder = 'pdfconvert-dateien';
+      filenameInput.placeholder = 'uni-kon-dateien';
     } else {
       filenameLabel.textContent = 'Dateiname (optional, sonst Originalname)';
-      filenameInput.placeholder = items[0] ? items[0].file.name.replace(/\.[^.]+$/, '') : 'pdfconvert';
+      filenameInput.placeholder = items[0] ? items[0].file.name.replace(/\.[^.]+$/, '') : 'uni-kon';
     }
   }
   mergeToggle.checked = !!Settings.get('merge');
@@ -4824,7 +4927,7 @@ function setupImageMode(prefix){
           pages.forEach(p => merged.addPage(p));
         }
         const bytes = await merged.save();
-        const base = sanitizeFilename(customName, `pdfconvert-${timestamp()}`);
+        const base = sanitizeFilename(customName, `uni-kon-${timestamp()}`);
         downloadBytes(bytes, base + '.pdf', 'application/pdf');
       } else if (ok.length === 1) {
         const bytes = await ok[0].doc.save();
@@ -4841,7 +4944,7 @@ function setupImageMode(prefix){
           zip.file(name, await r.doc.save());
         }
         const blob = await zip.generateAsync({ type: 'blob' });
-        const base = sanitizeFilename(customName, `pdfconvert-${timestamp()}`);
+        const base = sanitizeFilename(customName, `uni-kon-${timestamp()}`);
         downloadBytes(await blob.arrayBuffer(), base + '.zip', 'application/zip');
       }
       showStatus(statusEl,
@@ -7130,6 +7233,7 @@ function setupImageMode(prefix){
 
   function contextFor(target){
     if (!(target instanceof Element)) return null;
+    if (target.closest('#intro')) return null;                 // Startbildschirm hat eigene Gesten
     let sc, move, isPage = false;
     if (document.body.style.overflow === 'hidden') {           // Einstellungen oder Info offen
       sc = target.closest('.overlay:not([hidden]) .overlay-body');
@@ -7232,6 +7336,261 @@ function setupImageMode(prefix){
       ], { duration: 520 });
     });
   }, { capture: true, passive: true });
+})();
+
+/* ============================================================
+   TAB 5: VIDEO – Videos und Ton umwandeln (Mediabunny + WebCodecs, alles lokal)
+   ============================================================ */
+let mediabunnyJob = null;
+function loadMediabunny(){
+  if (!mediabunnyJob) mediabunnyJob = import('./vendor/mediabunny/mediabunny.min.mjs').catch(() => {
+    mediabunnyJob = null;
+    throw new Error('Der Video-Konverter konnte nicht geladen werden. Öffne die App einmal mit Internetverbindung.');
+  });
+  return mediabunnyJob;
+}
+// Browser kodieren kein MP3 und manche kein AAC – dann helfen die Encoder-Erweiterungen (LAME bzw. FFmpeg als WebAssembly)
+const videoEncoders = {};
+async function ensureAudioEncoder(M, codec){
+  if (codec !== 'mp3' && codec !== 'aac') return;
+  let native = false;
+  try { native = await M.canEncodeAudio(codec); } catch (e) { native = false; }
+  if (native || videoEncoders[codec]) return;
+  const url = codec === 'mp3' ? './vendor/mediabunny/mediabunny-mp3-encoder.min.mjs' : './vendor/mediabunny/mediabunny-aac-encoder.min.mjs';
+  try {
+    const mod = await import(url);
+    (codec === 'mp3' ? mod.registerMp3Encoder : mod.registerAacEncoder)();
+    videoEncoders[codec] = true;
+  } catch (e) {
+    throw new Error(`Der ${codec.toUpperCase()}-Encoder konnte nicht geladen werden. Öffne die App einmal mit Internetverbindung.`);
+  }
+}
+const VIDEO_FORMATS = {
+  mp3:  { label: 'MP3',  ext: 'mp3',  mime: 'audio/mpeg',      audioOnly: true, codec: 'mp3', make: M => new M.Mp3OutputFormat() },
+  m4a:  { label: 'M4A',  ext: 'm4a',  mime: 'audio/mp4',       audioOnly: true, codec: 'aac', make: M => new M.Mp4OutputFormat({ fastStart: 'in-memory' }) },
+  wav:  { label: 'WAV',  ext: 'wav',  mime: 'audio/wav',       audioOnly: true, codec: 'pcm-s16', make: M => new M.WavOutputFormat() },
+  mp4:  { label: 'MP4',  ext: 'mp4',  mime: 'video/mp4',       aac: true, make: M => new M.Mp4OutputFormat({ fastStart: 'in-memory' }) },
+  mov:  { label: 'MOV',  ext: 'mov',  mime: 'video/quicktime', aac: true, make: M => new M.MovOutputFormat({ fastStart: 'in-memory' }) },
+  webm: { label: 'WebM', ext: 'webm', mime: 'video/webm',      make: M => new M.WebMOutputFormat() },
+  mkv:  { label: 'MKV',  ext: 'mkv',  mime: 'video/x-matroska', make: M => new M.MkvOutputFormat() }
+};
+function formatDuration(sec){
+  if (!isFinite(sec) || sec <= 0) return '';
+  sec = Math.round(sec);
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s2 = String(sec % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s2}` : `${m}:${s2}`;
+}
+// Fallback ohne WebCodecs-Audio (ältere Safari-Versionen): Ton über die Web-Audio-API dekodieren
+async function audioViaWebAudio(M, file, fmt, bitrate, onProgress){
+  const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AC) throw new Error('Dieses Gerät kann den Ton dieser Datei nicht lesen.');
+  const ctx = new AC(2, 44100, 44100);
+  let buf;
+  try { buf = await ctx.decodeAudioData(await file.arrayBuffer()); }
+  catch (e) { throw new Error('Dieses Gerät kann den Ton dieser Datei nicht lesen.'); }
+  onProgress(0.4);
+  const output = new M.Output({ format: fmt.make(M), target: new M.BufferTarget() });
+  const src = new M.AudioBufferSource(fmt.codec === 'pcm-s16' ? { codec: 'pcm-s16' } : { codec: fmt.codec, bitrate: bitrate * 1000 });
+  output.addAudioTrack(src);
+  await output.start();
+  await src.add(buf);
+  src.close();
+  await output.finalize();
+  onProgress(1);
+  return output.target.buffer;
+}
+function videoError(e){
+  const msg = (e && e.message) || String(e || '');
+  if (/unsupported|not supported|unknown format|unrecognized/i.test(msg) && !/Gerät|Datei|Encoder/.test(msg)) return 'Dieses Dateiformat kann die App nicht lesen (z. B. AVI oder WMV). Unterstützt: MP4, MOV, WebM, MKV, MP3, M4A, WAV, Ogg, FLAC.';
+  if (/memory|allocation|RangeError/i.test(msg)) return 'Die Datei ist zu groß für den Arbeitsspeicher dieses Geräts. Probiere eine kleinere Auflösung oder nur den Ton.';
+  return msg || 'Unbekannter Fehler beim Umwandeln.';
+}
+function discardReason(tracks, audioOnly){
+  const list = tracks || [];
+  const any = r => list.some(t => t.reason === r);
+  if (audioOnly && !list.length) return '';
+  if (any('undecodable_source_codec')) return 'Dieses Gerät kann das Bild- oder Tonformat der Datei nicht lesen.';
+  if (any('no_encodable_target_codec')) return 'In dieses Format kann dieses Gerät nicht umwandeln – probiere MP4.';
+  if (any('unknown_source_codec')) return 'Das Bild- oder Tonformat der Datei ist unbekannt.';
+  return '';
+}
+async function convertMedia(file, fmtKey, opts, onProgress, setCancel){
+  const M = await loadMediabunny();
+  const fmt = VIDEO_FORMATS[fmtKey];
+  if (fmt.audioOnly) await ensureAudioEncoder(M, fmt.codec);
+  else if (fmt.aac) await ensureAudioEncoder(M, 'aac');
+  const input = new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
+  try {
+    try { await input.getFormat(); }
+    catch (e) { throw new Error('Dieses Dateiformat kann die App nicht lesen (z. B. AVI oder WMV). Unterstützt: MP4, MOV, WebM, MKV, MP3, M4A, WAV, Ogg, FLAC.'); }
+    const aTrack = await input.getPrimaryAudioTrack(), vTrack = await input.getPrimaryVideoTrack();
+    const hasAudio = !!aTrack, hasVideo = !!vTrack;
+    if (fmt.audioOnly && !hasAudio) throw new Error('Diese Datei enthält keine Tonspur.');
+    if (!fmt.audioOnly && !hasVideo) throw new Error('Diese Datei enthält kein Bild – wähle ein Ton-Format (MP3, M4A oder WAV).');
+    const output = new M.Output({ format: fmt.make(M), target: new M.BufferTarget() });
+    const conf = { input, output };
+    if (fmt.audioOnly) {
+      conf.video = { discard: true };
+      conf.audio = fmt.codec === 'pcm-s16' ? { codec: 'pcm-s16' } : { codec: fmt.codec, bitrate: opts.bitrate * 1000 };
+    } else {
+      // nur verkleinern, nie hochrechnen
+      const v = {};
+      if (opts.height && vTrack.displayHeight > opts.height) v.height = opts.height;
+      // MP4/MOV sollen überall abspielbar sein: H.264/HEVC und AAC/MP3 bleiben, alles andere wird zu H.264 + AAC
+      if (fmt.aac) {
+        if (!['avc', 'hevc'].includes(vTrack.codec) && await M.canEncodeVideo('avc').catch(() => false)) v.codec = 'avc';
+        if (aTrack && !['aac', 'mp3'].includes(aTrack.codec)) conf.audio = { codec: 'aac' };
+      }
+      if (Object.keys(v).length) conf.video = v;
+    }
+    const conversion = await M.Conversion.init(conf);
+    if (!conversion.isValid) {
+      const why = discardReason(conversion.discardedTracks, fmt.audioOnly);
+      // ältere Browser ohne WebCodecs-Audio: Ton über die Web-Audio-API
+      if (fmt.audioOnly && conversion.discardedTracks.some(t => t.reason === 'undecodable_source_codec')) {
+        return { buffer: await audioViaWebAudio(M, file, fmt, opts.bitrate, onProgress), warning: '' };
+      }
+      throw new Error(why || 'Diese Datei lässt sich in dieses Format nicht umwandeln.');
+    }
+    let warning = '';
+    if (!fmt.audioOnly && hasAudio && conversion.discardedTracks.some(t => t.track.type === 'audio')) {
+      warning = 'Ohne Ton: dieses Gerät kann den Ton nicht in ' + fmt.label + ' umwandeln. Mit MP4 bleibt der Ton erhalten.';
+    }
+    conversion.onProgress = p => onProgress(p);
+    setCancel(() => conversion.cancel());
+    await conversion.execute();
+    return { buffer: output.target.buffer, warning };
+  } finally {
+    try { input.dispose && input.dispose(); } catch (e) { /* egal */ }
+  }
+}
+(() => {
+  const $v = id => document.getElementById(id);
+  const dropzone = $v('video-dropzone'), input = $v('video-input'), listEl = $v('video-filelist'), emptyEl = $v('video-empty');
+  const runBtn = $v('video-run'), statusEl = $v('video-status'), fmtBox = $v('video-format'), fmtHint = $v('video-format-hint');
+  const brWrap = $v('video-bitrate-wrap'), resWrap = $v('video-res-wrap'), nameInput = $v('video-filename'), nameLabel = $v('video-filename-label');
+  const prog = $v('video-progress'), progBar = $v('video-progress-bar'), progText = $v('video-progress-text'), cancelBtn = $v('video-cancel');
+  let items = [], fmt = 'mp3', bitrate = 192, height = 0, busy = false, cancelFn = null, cancelled = false;
+
+  const segValue = (id, set) => {
+    const box = $v(id);
+    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      box.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+      set(+b.dataset.v);
+    }));
+  };
+  segValue('video-bitrate', v => { bitrate = v; });
+  segValue('video-res', v => { height = v; });
+  fmtBox.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    fmt = b.dataset.fmt;
+    fmtBox.querySelectorAll('button').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+    updateUi();
+  }));
+
+  async function probe(item){
+    try {
+      const M = await loadMediabunny();
+      const inp = new M.Input({ source: new M.BlobSource(item.file), formats: M.ALL_FORMATS });
+      const parts = [];
+      const dur = await inp.computeDuration().catch(() => 0);
+      if (dur) parts.push(formatDuration(dur));
+      const vt = await inp.getPrimaryVideoTrack().catch(() => null);
+      if (vt) parts.push(`${vt.displayWidth}×${vt.displayHeight}`);
+      else if (await inp.getPrimaryAudioTrack().catch(() => null)) parts.push('nur Ton');
+      parts.push(formatBytes(item.file.size));
+      item.statusText = parts.join(' · ');
+      try { inp.dispose && inp.dispose(); } catch (e) { /* egal */ }
+    } catch (e) { item.statusText = formatBytes(item.file.size); }
+    refresh();
+  }
+  function addFiles(files){
+    const media = files.filter(f => /^(video|audio)\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv|mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(f.name));
+    if (media.length < files.length) toast('Nur Video- und Audiodateien lassen sich hier umwandeln.');
+    media.forEach(f => { const it = { file: f, statusText: formatBytes(f.size) + ' · wird gelesen …' }; items.push(it); probe(it); });
+    statusEl.className = 'status';
+    refresh();
+  }
+  setupDropzone(dropzone, () => { if (!busy) input.click(); }, files => { if (!busy) addFiles(files); });
+  input.addEventListener('change', () => { const files = Array.from(input.files); input.value = ''; addFiles(files); });
+
+  function updateUi(){
+    const f = VIDEO_FORMATS[fmt];
+    brWrap.hidden = !(f.audioOnly && f.codec !== 'pcm-s16');
+    resWrap.hidden = !!f.audioOnly;
+    fmtHint.textContent = {
+      mp3: 'Nur der Ton, als MP3 – passt auf jedes Gerät.',
+      m4a: 'Nur der Ton, als M4A (AAC) – kleiner als MP3 bei gleicher Qualität.',
+      wav: 'Nur der Ton, unkomprimiert – beste Qualität, aber große Dateien.',
+      mp4: 'Das verbreitetste Videoformat – läuft überall.',
+      mov: 'Apple-Format, z. B. für iMovie oder Final Cut.',
+      webm: 'Offenes Webformat, ideal für Webseiten.',
+      mkv: 'Flexibler Container, behält meist alle Spuren ohne Neukodierung.'
+    }[fmt];
+    const many = items.length > 1;
+    nameLabel.textContent = many ? 'Dateinamen' : 'Dateiname';
+    nameInput.disabled = many;
+    nameInput.value = many ? '' : nameInput.value;
+    nameInput.placeholder = many ? 'wie die Originale' : (items[0] ? items[0].file.name.replace(/\.[^.]+$/, '') : 'uni-kon-video');
+    runBtn.textContent = items.length ? `In ${f.label} umwandeln` : 'Umwandeln';
+    runBtn.disabled = busy || !items.length;
+  }
+  function refresh(){
+    renderFileList(listEl, emptyEl, items, {
+      onMove: (a, b) => { if (busy) return; const [x] = items.splice(a, 1); items.splice(b, 0, x); refresh(); },
+      onRemove: i => { if (busy) return; items.splice(i, 1); refresh(); }
+    });
+    updateUi();
+  }
+  function setProgress(k, text){
+    progBar.style.width = Math.round(Math.max(0, Math.min(1, k)) * 100) + '%';
+    if (text) progText.textContent = text;
+  }
+  cancelBtn.addEventListener('click', () => { cancelled = true; if (cancelFn) cancelFn(); });
+
+  runBtn.addEventListener('click', async () => {
+    if (busy || !items.length) return;
+    busy = true; cancelled = false; updateUi();
+    const f = VIDEO_FORMATS[fmt], total = items.length, done = [], failed = [], warnings = new Set();
+    const used = new Set();   // gleiche Namen in einem Durchgang durchnummerieren
+    prog.hidden = false; statusEl.className = 'status';
+    for (let i = 0; i < total && !cancelled; i++) {
+      const it = items[i], lead = total > 1 ? `Datei ${i + 1} von ${total}: ` : '';
+      setProgress(i / total, lead + 'Wird vorbereitet …');
+      try {
+        const res = await convertMedia(it.file, fmt, { bitrate, height }, p => setProgress((i + p) / total, `${lead}${Math.round(p * 100)} %`), fn => { cancelFn = fn; });
+        cancelFn = null;
+        if (cancelled) break;
+        const base = total > 1 ? sanitizeFilename(it.file.name.replace(/\.[^.]+$/, ''), 'video') : sanitizeFilename(nameInput.value || it.file.name.replace(/\.[^.]+$/, ''), `uni-kon-${timestamp()}`);
+        let stem = base.replace(/\.(mp4|m4v|mov|webm|mkv|mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, ''), n = 2;
+        while (used.has(stem + '.' + f.ext)) stem = stem.replace(/ \(\d+\)$/, '') + ` (${n++})`;
+        const name = stem + '.' + f.ext;
+        used.add(name);
+        downloadBytes(new Uint8Array(res.buffer), name, f.mime);
+        done.push(`${name} (${formatBytes(res.buffer.byteLength)})`);
+        if (res.warning) warnings.add(res.warning);
+      } catch (e) {
+        cancelFn = null;
+        if (cancelled || (e && e.name === 'ConversionCanceledError')) break;
+        console.error(e);
+        failed.push(`${it.file.name}: ${videoError(e)}`);
+      }
+    }
+    busy = false; cancelFn = null; prog.hidden = true; setProgress(0);
+    const lines = [];
+    if (cancelled) lines.push('Abgebrochen.');
+    if (done.length) lines.push((done.length === 1 ? 'Fertig: ' : `Fertig (${done.length}): `) + done.join(', '));
+    lines.push(...warnings, ...failed);
+    showStatus(statusEl, lines.join('\n') || 'Nichts umgewandelt.', failed.length && !done.length ? 'error' : (done.length ? 'ok' : ''));
+    updateUi();
+  });
+  refresh();
+})();
+
+/* Logo und Name in der Kopfleiste: zurück zur Bereichsauswahl */
+(() => {
+  const open = () => { if (window.UniKonIntro) window.UniKonIntro.show({ splash: false }); };
+  document.getElementById('brand-home').addEventListener('click', open);
+  document.querySelector('.brand .wordmark').addEventListener('click', open);
 })();
 
 /* Direkt zu einem Bereich springen (App-Verknüpfungen: ?tab=edit usw.) */

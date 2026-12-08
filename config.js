@@ -1,5 +1,5 @@
 /* ============================================================
-   PDFConvert.net – Angaben des Anbieters
+   Uni-Kon.net – Angaben des Anbieters
    ------------------------------------------------------------
    Bei gewerblicher Nutzung ist ein Impressum Pflicht (§ 5 DDG).
    Trage hier deine Angaben ein und lade nur diese Datei neu hoch –
@@ -9,7 +9,7 @@
 window.PDFCONVERT_CONFIG = {
   anbieter: {
     name: '',            // vollständiger Name bzw. Firmenname, z. B. 'Max Mustermann' oder 'Muster GmbH'
-    zusatz: '',          // optional, z. B. 'PDFConvert.net' oder 'Einzelunternehmen'
+    zusatz: '',          // optional, z. B. 'Uni-Kon.net' oder 'Einzelunternehmen'
     vertreten: '',       // nur bei Gesellschaften, z. B. 'Geschäftsführer: Max Mustermann'
     strasse: '',         // Straße und Hausnummer (kein Postfach)
     ort: '',             // PLZ und Ort

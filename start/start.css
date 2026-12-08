@@ -1,0 +1,136 @@
+/* Uni-Kon.net – Startbildschirm
+   Lichtring mit „Willkommen“; beim Wischen kippt er zur Bühne, über der die Bereiche der App schweben.
+   Alles ist auf #intro begrenzt (Klassen mit „ik-“), damit nichts in die App hineinwirkt. */
+#intro{display:none}
+html.intro-open #intro{display:block;position:fixed;inset:0;z-index:200;color-scheme:dark;--bg:#04060c;--ink:#f2f5ff;--muted:#9aa6c4;--faint:#5f6a86;--blue:#4f7dff;--cyan:#5fd3ff;--coral:#ff6b4a;--line:rgba(160,180,255,.16);--glass:rgba(16,22,40,.55);--cardH:420px;--cardW:234px;--slideW:170px;--gut:max(5vw,16px);background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow:hidden;transition:opacity .3s ease}
+html.intro-open,html.intro-open body{overflow:hidden}
+html.intro-open .shell{visibility:hidden}
+#intro.ik-leaving{opacity:0;pointer-events:none}
+/* Grundwerte ohne Gewicht (:where), damit die ik-Klassen sie überschreiben */
+:where(#intro *){box-sizing:border-box;min-width:0}
+#intro [hidden]{display:none!important}
+:where(#intro button){font:inherit;color:inherit;letter-spacing:normal}
+:where(#intro h1,#intro h2,#intro p,#intro ul){margin:0}
+:where(#intro ul){padding:0;list-style:none}
+:where(#intro) :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#ik-space{position:fixed;inset:0;width:100%;height:100%;display:block;background:radial-gradient(120% 80% at 50% 30%,#0c1430 0%,#04060c 60%)}
+.ik-layer{position:fixed;inset:0;padding:env(safe-area-inset-top,0px) max(var(--gut),env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(var(--gut),env(safe-area-inset-left,0px))}
+.ik-display{font-family:Inter,system-ui,sans-serif;font-weight:400;letter-spacing:-.04em;line-height:1.02}
+
+/* ---------- Startbildschirm ---------- */
+#ik-splash{z-index:3;display:grid;grid-template-rows:1fr auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#ik-splash:active{cursor:grabbing}
+.ik-hello{align-self:center;justify-self:center;text-align:center;will-change:transform,opacity}
+.ik-logo{width:56px;height:56px;border-radius:15px;display:block;margin:0 auto 22px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 12px 40px rgba(79,125,255,.35);animation:ik-rise .9s cubic-bezier(.2,.8,.2,1) .15s both}
+.ik-welcome{font-size:clamp(44px,13vw,116px);margin:0;white-space:nowrap}
+.ik-welcome span{display:inline-block;animation:ik-rise 1s cubic-bezier(.2,.8,.2,1) both}
+.ik-sub{margin:16px 0 0;color:var(--muted);font-size:17px;animation:ik-fade 1s ease 1.1s both}
+.ik-hint{justify-self:center;margin:0 0 max(28px,env(safe-area-inset-bottom,0px));padding:14px 22px;border:0;background:none;color:var(--ink);cursor:pointer}
+.ik-hint-in{display:grid;justify-items:center;gap:10px;opacity:0;animation:ik-fade .9s ease 2.1s forwards}
+.ik-hint b{font-weight:400;font-size:15px;letter-spacing:.01em;color:#dfe6ff}
+.ik-hint .ik-mouse{display:none}
+@media (hover:hover) and (pointer:fine){.ik-hint .ik-touch{display:none}.ik-hint .ik-mouse{display:inline}}
+.ik-trail{width:2px;height:44px;border-radius:2px;background:linear-gradient(to top,rgba(255,255,255,0),rgba(255,255,255,.9));transform-origin:50% 100%;animation:ik-swipe 1.8s cubic-bezier(.4,0,.2,1) 2.4s infinite}
+@keyframes ik-rise{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
+@keyframes ik-fade{from{opacity:0}to{opacity:1}}
+@keyframes ik-swipe{0%{transform:translateY(18px) scaleY(.2);opacity:0}35%{opacity:1}70%{transform:translateY(-10px) scaleY(1);opacity:1}100%{transform:translateY(-22px) scaleY(.3);opacity:0}}
+
+/* ---------- Auswahl (Handy) ---------- */
+#ik-picker{z-index:2;display:grid;grid-template-rows:auto auto 1fr auto;opacity:0;pointer-events:none;transition:opacity .6s ease}
+#ik-picker.ik-on{opacity:1;pointer-events:auto}
+.ik-pill,.ik-ask,.ik-caption{position:relative;z-index:3}
+.ik-pill{justify-self:center;margin-top:14px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ik-pill img{width:26px;height:26px;border-radius:8px}
+.ik-pill strong{font-weight:600;font-size:14px;letter-spacing:-.01em;margin-right:4px}
+.ik-pill strong span{color:var(--muted);font-weight:400}
+.ik-iconbtn{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.06);display:grid;place-items:center;cursor:pointer}
+.ik-iconbtn:hover{background:rgba(255,255,255,.12)}
+.ik-iconbtn svg{width:19px;height:19px}
+.ik-ask{text-align:center;margin-top:clamp(10px,2.2vh,32px)}
+.ik-ask h2{font-size:clamp(30px,8vw,72px);margin:0}
+.ik-ask p{display:none;margin:12px 0 0;color:var(--muted);font-size:17px;max-width:30ch}
+.ik-stage{position:relative;z-index:1;display:grid;align-items:center;margin-inline:calc(-1*var(--gut));min-height:280px}
+.ik-deck{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ik-card{position:absolute;left:0;top:0;width:var(--cardW);height:var(--cardH);transform-origin:50% 100%;will-change:transform}
+.ik-card .ik-device{pointer-events:none}
+.ik-rail{position:relative;z-index:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-inline:calc(50% - var(--slideW)/2);height:100%;-webkit-overflow-scrolling:touch}
+.ik-rail::-webkit-scrollbar{display:none}
+.ik-slide{flex:0 0 var(--slideW);scroll-snap-align:center;height:100%}
+.ik-lift{opacity:0;transform:perspective(900px) translateY(40%) translateZ(-500px) rotateX(35deg)}
+#ik-picker.ik-enter .ik-lift{animation:ik-lift 1.1s cubic-bezier(.16,.84,.24,1) both}
+@keyframes ik-lift{from{opacity:0;transform:perspective(900px) translateY(40%) translateZ(-500px) rotateX(35deg)}50%{opacity:1}to{opacity:1;transform:none}}
+#ik-picker.ik-enter .ik-ask,#ik-picker.ik-enter .ik-caption,#ik-picker.ik-enter .ik-pill{animation:ik-fade .8s ease .35s both}
+.ik-unit{position:relative}
+.ik-bob{animation:ik-bob 5.5s ease-in-out infinite alternate}
+@keyframes ik-bob{from{transform:translateY(3px)}to{transform:translateY(-9px)}}
+.ik-halo{position:absolute;left:50%;bottom:calc(var(--cardH)*-.05);width:calc(var(--cardW)*1.25);height:calc(var(--cardH)*.12);transform:translateX(-50%);background:radial-gradient(closest-side,rgba(95,211,255,.42),rgba(79,125,255,.12) 55%,rgba(79,125,255,0));pointer-events:none}
+.ik-device{position:relative;display:block;width:var(--cardW);height:var(--cardH);padding:0;border:0;background:#0b1020;border-radius:calc(var(--cardW)*.12);box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 0 calc(var(--cardW)*.022) #0d1222,0 0 0 calc(var(--cardW)*.027) rgba(255,255,255,.12),0 24px 50px rgba(0,0,0,.5),0 0 60px rgba(79,125,255,.18);cursor:pointer}
+.ik-device img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:inherit;display:block}
+.ik-device::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 30%);pointer-events:none}
+.ik-shade{position:absolute;inset:0;border-radius:inherit;background:#04060c;opacity:0;pointer-events:none;will-change:opacity}
+.ik-device:focus-visible{outline:2px solid var(--cyan);outline-offset:8px}
+.ik-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5}
+.ik-nav.ik-prev{left:var(--gut)}.ik-nav.ik-next{right:var(--gut)}
+.ik-caption{text-align:center;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+.ik-caption::before{content:"";position:absolute;left:50%;top:-14px;width:min(560px,125%);height:calc(100% + 34px);transform:translateX(-50%);background:radial-gradient(closest-side,rgba(4,6,12,.86),rgba(4,6,12,0));pointer-events:none;z-index:-1}
+.ik-mode{display:flex;align-items:center;justify-content:center;gap:10px;margin:0}
+.ik-mode svg{width:22px;height:22px;color:var(--cyan)}
+.ik-mode b{font-weight:600;font-size:22px;letter-spacing:-.02em}
+.ik-desc{margin:4px auto 14px;color:var(--muted);font-size:15px;max-width:36ch;min-height:3em}
+.ik-open{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;font-weight:600;font-size:16px;color:#061024;background:linear-gradient(180deg,#ffffff,#dfe7ff);box-shadow:0 0 0 1px rgba(255,255,255,.4),0 10px 40px rgba(79,125,255,.45)}
+.ik-open:hover{transform:translateY(-1px)}
+.ik-open svg{width:18px;height:18px}
+.ik-dots{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.ik-dots button{width:28px;height:28px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.ik-dots button::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--faint);transition:width .3s,background .3s}
+.ik-dots button[aria-current=true]::before{width:20px;background:var(--ink)}
+.ik-modelist{display:none}
+
+/* ---------- Auswahl (Laptop/PC): Text links, Ring-Karussell rechts ---------- */
+@media (min-width:1000px) and (min-height:560px){
+  :root{--gut:max(4vw,32px)}
+  #ik-picker{grid-template-columns:minmax(360px,.85fr) 1.6fr;grid-template-rows:auto 1fr auto auto 1.3fr;column-gap:2vw}
+  .ik-pill{grid-column:1;grid-row:1;justify-self:start;margin-top:24px}
+  .ik-ask{grid-column:1;grid-row:3;text-align:left;margin:0}
+  .ik-ask h2{font-size:clamp(44px,4vw,72px);text-wrap:balance}
+  .ik-nav{display:none}
+  .ik-ask p{display:block}
+  .ik-caption{grid-column:1;grid-row:4;text-align:left;margin-top:30px;padding:0}
+  .ik-caption::before{display:none}
+  .ik-stage{grid-column:2;grid-row:1/-1;margin:0 calc(-1*var(--gut)) 0 0}
+  .ik-mode,.ik-dots{display:none}
+  .ik-modelist{display:grid;gap:4px;margin:0 0 22px;padding:0;list-style:none;max-width:380px}
+  .ik-modelist button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border-radius:14px;border:1px solid transparent;background:none;cursor:pointer;text-align:left;color:var(--muted);font-size:17px;transition:background .25s,color .25s,border-color .25s}
+  .ik-modelist button:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+  .ik-modelist button[aria-current=true]{color:var(--ink);background:var(--glass);border-color:var(--line)}
+  .ik-modelist svg{width:22px;height:22px;flex:none}
+  .ik-modelist button[aria-current=true] svg{color:var(--cyan)}
+  .ik-modelist b{font-weight:600}
+  .ik-desc{margin:0 0 18px;max-width:34ch;min-height:3em;font-size:16px}
+}
+
+/* ---------- Geöffneter Bereich ---------- */
+#ik-opened{position:fixed;inset:0;z-index:6;pointer-events:none}
+#ik-opened .ik-zoom{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#0b1020;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#ik-opened .ik-zoom img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+@media (max-width:999px),(max-height:559px){
+  .ik-pill{margin-top:max(8px,env(safe-area-inset-top,0px));padding:4px 4px 4px 6px;gap:6px}
+  .ik-pill img{width:22px;height:22px;border-radius:7px}
+  .ik-pill strong{font-size:13px}
+  .ik-pill .ik-iconbtn{width:30px;height:30px}
+  .ik-pill .ik-iconbtn svg{width:16px;height:16px}
+  .ik-ask{margin-top:8px}
+  .ik-ask h2{font-size:clamp(18px,5.2vw,26px);letter-spacing:-.01em}
+  .ik-caption{padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+  .ik-caption::before{top:-6px;height:calc(100% + 16px)}
+  .ik-mode{gap:7px}
+  .ik-mode svg{width:16px;height:16px}
+  .ik-mode b{font-size:17px}
+  .ik-desc{margin:1px auto 8px;font-size:12.5px;line-height:1.4;min-height:2.8em;max-width:44ch;padding-inline:12px}
+  .ik-open{height:38px;padding:0 18px;gap:8px;font-size:14px}
+  .ik-open svg{width:15px;height:15px}
+  .ik-dots{margin-top:2px}
+  .ik-dots button{height:20px}
+}
+@media (max-height:620px) and (max-width:999px){.ik-desc{min-height:0;margin-bottom:8px}.ik-dots{display:none}}
+@media (prefers-reduced-motion:reduce){.ik-welcome span,.ik-logo,.ik-sub,.ik-hint-in,#ik-picker.ik-enter .ik-lift{animation:none;opacity:1;transform:none}.ik-trail,.ik-bob{animation:none}.ik-lift{opacity:1;transform:none}}

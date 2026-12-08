@@ -1,8 +1,8 @@
-/* PDFConvert.net – Service Worker
-   Hält die komplette App (inkl. Bibliotheken, Schriften und Texterkennung) offline bereit.
+/* Uni-Kon.net – Service Worker
+   Hält die komplette App (inkl. Bibliotheken, Schriften, Video-Konverter und Texterkennung) offline bereit.
    Bei jeder neuen Version APP_VERSION erhöhen (gleicher Wert wie in index.html).
    LIB_CACHE/OCR_CACHE nur erhöhen, wenn sich Dateien in vendor/ ändern – dann werden sie neu geladen. */
-const APP_VERSION = '2.6.1';
+const APP_VERSION = '2.7.0';
 const APP_CACHE = 'pdfconvert-app-' + APP_VERSION;
 const LIB_CACHE = 'pdfconvert-lib-1';
 const OCR_CACHE = 'pdfconvert-ocr-1';
@@ -12,8 +12,11 @@ const KEEP = [APP_CACHE, LIB_CACHE, OCR_CACHE];
 const APP_FILES = [
   './', './index.html', './manifest.json', './config.js',
   './icons/favicon.svg', './icons/favicon-32.png', './icons/icon-192.png', './icons/icon-512.png',
-  './icons/maskable-512.png', './icons/apple-touch-icon.png'
+  './icons/maskable-512.png', './icons/apple-touch-icon.png',
+  './start/start.css', './start/start.js'
 ];
+// Startbildschirm: Vorschaubilder der Bereiche (hell und dunkel)
+for (const m of ['convert', 'edit', 'md', 'scan', 'video']) for (const t of ['light', 'dark']) APP_FILES.push(`./start/shots/${m}-${t}.webp`);
 const FONT_FILES = [];
 for (const w of [400, 500, 600, 700]) for (const s of ['latin', 'latin-ext']) FONT_FILES.push(`./vendor/fonts/inter-${s}-${w}-normal.woff2`);
 // Schriften für bearbeiteten Text (je 4 Schnitte) und das Modul zum Einbetten
@@ -27,6 +30,11 @@ const LIB_FILES = [
   './vendor/mammoth/mammoth.browser.min.js',
   './vendor/xlsx/xlsx.full.min.js',
   './vendor/jszip/jszip.min.js',
+  './vendor/three/three.min.js',
+  './vendor/mediabunny/mediabunny.min.mjs',
+  './vendor/mediabunny/mediabunny-mp3-encoder.min.mjs',
+  './vendor/mediabunny/mediabunny-aac-encoder.min.mjs',
+  './vendor/three/LICENSE.txt', './vendor/mediabunny/LICENSE.txt', './vendor/mediabunny/LICENSE-LAME.txt', './vendor/mediabunny/LICENSE-FFmpeg.txt',
   './vendor/pdf-lib/LICENSE.txt', './vendor/pdfjs/LICENSE.txt', './vendor/mammoth/LICENSE.txt', './vendor/xlsx/LICENSE.txt',
   './vendor/jszip/LICENSE.txt', './vendor/tesseract/LICENSE.txt', './vendor/fonts/LICENSE-Inter.txt',
   './vendor/tesseract/core/LICENSE.txt', './vendor/pdfjs/cmaps/LICENSE.txt', './vendor/pdfjs/standard_fonts/LICENSE_FOXIT.txt', './vendor/pdfjs/standard_fonts/LICENSE_LIBERATION.txt',
@@ -133,7 +141,7 @@ function networkFirst(event, isNav){
     } catch (e) {
       const c = await cached();
       if (c) return c;
-      if (isNav) return new Response('<!doctype html><meta charset="utf-8"><title>Offline</title><p style="font-family:sans-serif;padding:24px">PDFConvert.net ist gerade nicht erreichbar. Bitte einmal mit Internetverbindung öffnen.</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      if (isNav) return new Response('<!doctype html><meta charset="utf-8"><title>Offline</title><p style="font-family:sans-serif;padding:24px">Uni-Kon.net ist gerade nicht erreichbar. Bitte einmal mit Internetverbindung öffnen.</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       return Response.error();
     }
   })();
