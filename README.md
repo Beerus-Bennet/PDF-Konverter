@@ -70,7 +70,9 @@ Handyfotos werden automatisch aufgerichtet.
 - *Text bearbeiten:* Absatz, Zeile oder neuen Text antippen und ändern, mit Live-Vorschau, Schrift,
   Größe, Farbe, Fett/Kursiv, Rückgängig. Gescannte Seiten zuerst per Texterkennung lesen. Der alte Text
   wird abgedeckt, bleibt aber unsichtbar in der Datei.
-- *Exportieren:* Word, Excel, CSV, Text, Markdown, Bilder (JPG/PNG) und durchsuchbare PDF.
+- *Exportieren:* Word, Excel, CSV, Text, Markdown, Bilder (JPG/PNG) und durchsuchbare PDF. Seiten werden mit
+  PDF.js 6 farbverwaltet gerendert (ICC-Profile über qcms, echtes CMYK-Profil), damit Bilder und Vorschau dieselben
+  Farben zeigen wie Acrobat oder die Vorschau-App.
 
 **Bearbeiten – Seiten:** Zusammenfügen, Trennen, Entfernen, Drehen.
 

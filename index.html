@@ -1621,7 +1621,6 @@
 <!-- Alle Bibliotheken liegen lokal im Ordner vendor/ (Lizenzen dort) – keine externen Server nötig -->
 <script src="./config.js"></script>
 <script src="./vendor/pdf-lib/pdf-lib.min.js"></script>
-<script src="./vendor/pdfjs/pdf.min.js"></script>
 <script src="./vendor/mammoth/mammoth.browser.min.js"></script>
 <script src="./vendor/xlsx/xlsx.full.min.js"></script>
 <script src="./vendor/jszip/jszip.min.js"></script>
@@ -1630,7 +1629,7 @@
 /* ============================================================
    APP-RAHMEN: Version, Hinweise, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '2.7.1';           // gleicher Wert wie in sw.js
+const APP_VERSION = '2.7.2';           // gleicher Wert wie in sw.js
 const CONFIG = window.PDFCONVERT_CONFIG || {};
 document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
 
@@ -2095,7 +2094,11 @@ const settingsEl = document.getElementById('settings');
     '<p class="muted">Stand: ' + escHtml(CONFIG.datenschutzStand || '') + '</p>';
 
   const LIBS = [
-    ['PDF.js 3.11.174', 'Mozilla Foundation', 'Apache-2.0', 'vendor/pdfjs/LICENSE.txt'],
+    ['PDF.js 6.5.438', 'Mozilla Foundation', 'Apache-2.0', 'vendor/pdfjs/LICENSE.txt'],
+    ['qcms (Farbmanagement in PDF.js)', 'Mozilla / Marti Maria', 'MIT', 'vendor/pdfjs/wasm/LICENSE_QCMS.txt'],
+    ['OpenJPEG (JPEG 2000 in PDF.js)', 'OpenJPEG-Projekt', 'BSD-2-Clause', 'vendor/pdfjs/wasm/LICENSE_OPENJPEG.txt'],
+    ['JBIG2-Decoder aus PDFium (in PDF.js)', 'The PDFium Authors', 'BSD-3-Clause', 'vendor/pdfjs/wasm/LICENSE_JBIG2.txt'],
+    ['CMYK-Farbprofil CGATS001Compat (PDF.js)', 'Mozilla Foundation', 'CC0-1.0', 'vendor/pdfjs/iccs/LICENSE.txt'],
     ['pdf-lib 1.17.1', 'Andrew Dillon', 'MIT', 'vendor/pdf-lib/LICENSE.txt'],
     ['Tesseract.js 5.1.1', 'Tesseract.js-Projekt', 'Apache-2.0', 'vendor/tesseract/LICENSE.txt'],
     ['Tesseract OCR (tesseract.js-core) und deutsche Sprachdaten', 'Google / Tesseract-Projekt', 'Apache-2.0', 'vendor/tesseract/core/LICENSE.txt'],
@@ -2380,18 +2383,32 @@ function renderFileList(ulEl, emptyEl, items, opts){
    PDF LESEN (pdf.js) – Text, Zeilen, Spalten
    ============================================================ */
 const PDFJS_BASE = new URL('./vendor/pdfjs/', location.href).href;
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+// pdf.js ist ein ES-Modul: einmal laden (gleich beim Start im Hintergrund) und als window.pdfjsLib bereitstellen
+let pdfjsJob = null;
+function loadPdfJs(){
+  if (!pdfjsJob) pdfjsJob = import(PDFJS_BASE + 'pdf.min.mjs').then(lib => {
+    lib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.mjs';
+    window.pdfjsLib = lib;
+    return lib;
+  }).catch(() => {
+    pdfjsJob = null;
+    throw new Error('Die PDF-Anzeige konnte nicht geladen werden. Öffne die App einmal mit Internetverbindung.');
+  });
+  return pdfjsJob;
 }
+loadPdfJs().catch(() => { /* Meldung kommt beim ersten Öffnen einer PDF */ });
 async function openPdfJs(bytes){
-  if (!window.pdfjsLib) throw new Error('Die PDF-Anzeige konnte nicht geladen werden. Öffne die App einmal mit Internetverbindung.');
+  const lib = await loadPdfJs();
   try {
-    return await pdfjsLib.getDocument({
+    return await lib.getDocument({
       data: bytes.slice(),                       // Kopie: pdf.js übernimmt den Puffer
       cMapUrl: PDFJS_BASE + 'cmaps/',
       cMapPacked: true,
       standardFontDataUrl: PDFJS_BASE + 'standard_fonts/',
-      isEvalSupported: false                     // Sicherheitsoption für ältere pdf.js-Versionen
+      // Farbtreue: ICC-Farbprofile (qcms) und ein echtes CMYK-Profil statt Näherungsformeln
+      wasmUrl: PDFJS_BASE + 'wasm/',
+      iccUrl: PDFJS_BASE + 'iccs/',
+      fontExtraProperties: true                  // Schriftnamen für die Erkennung von Schriftart und -schnitt
     }).promise;
   } catch (e) {
     if (e && e.name === 'PasswordException') throw new Error('Diese PDF ist passwortgeschützt. Speichere sie zuerst ohne Passwort.');
