@@ -28,7 +28,7 @@ host.innerHTML = `
 <canvas id="ik-space" aria-hidden="true"></canvas>
 <section id="ik-splash" class="ik-layer" aria-label="Willkommen">
   <div class="ik-hello">
-    <img class="ik-logo" src="icons/icon-192.png" alt="">
+    <img class="ik-logo" src="icons/icon-192.png" data-app-icon="icon-192.png" alt="">
     <h1 class="ik-welcome ik-display" aria-label="Willkommen"></h1>
     <p class="ik-sub">bei Uni-Kon.net</p>
   </div>
@@ -41,7 +41,7 @@ host.innerHTML = `
 </section>
 <div id="ik-picker" class="ik-layer" role="group" aria-label="Bereich wählen">
   <div class="ik-pill">
-    <img src="icons/icon-192.png" alt="">
+    <img src="icons/icon-192.png" data-app-icon="icon-192.png" alt="">
     <strong>Uni-Kon<span>.net</span></strong>
     <button class="ik-iconbtn" type="button" data-ik="replay" aria-label="Begrüßung noch einmal zeigen" title="Begrüßung noch einmal zeigen">${svg(ICON.replay)}</button>
     <button class="ik-iconbtn" type="button" data-ik="gear" aria-label="Einstellungen öffnen" title="Einstellungen">${svg(ICON.gear)}</button>
@@ -66,6 +66,7 @@ host.innerHTML = `
 </div>
 <div id="ik-opened" hidden><div class="ik-zoom"><img alt=""></div></div>`;
 
+if (window.AppIcon) AppIcon.apply(AppIcon.current());   // Logos im Startbildschirm = gewähltes App-Symbol
 const q = sel => host.querySelector(sel);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
