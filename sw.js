@@ -2,7 +2,7 @@
    Hält die komplette App (inkl. Bibliotheken, Schriften, Video-Konverter und Texterkennung) offline bereit.
    Bei jeder neuen Version APP_VERSION erhöhen (gleicher Wert wie in index.html).
    LIB_CACHE/OCR_CACHE nur erhöhen, wenn sich Dateien in vendor/ ändern – dann werden sie neu geladen. */
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.7.3';
 const APP_CACHE = 'pdfconvert-app-' + APP_VERSION;
 const LIB_CACHE = 'pdfconvert-lib-2';
 const OCR_CACHE = 'pdfconvert-ocr-1';
@@ -17,6 +17,11 @@ const APP_FILES = [
 ];
 // Startbildschirm: Vorschaubilder der Bereiche (hell und dunkel)
 for (const m of ['convert', 'edit', 'md', 'scan', 'video']) for (const t of ['light', 'dark']) APP_FILES.push(`./start/shots/${m}-${t}.webp`);
+// wählbare App-Symbole (Einstellungen → App-Symbol)
+for (const v of ['lichtring', 'monogramm', 'hell', 'koralle', 'schwarzweiss']) {
+  APP_FILES.push(`./manifest-${v}.json`);
+  for (const f of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']) APP_FILES.push(`./icons/varianten/${v}/${f}`);
+}
 const FONT_FILES = [];
 for (const w of [400, 500, 600, 700]) for (const s of ['latin', 'latin-ext']) FONT_FILES.push(`./vendor/fonts/inter-${s}-${w}-normal.woff2`);
 // Schriften für bearbeiteten Text (je 4 Schnitte) und das Modul zum Einbetten

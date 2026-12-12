@@ -27,6 +27,7 @@ Servern** und nach dem ersten Öffnen **vollständig offline** nutzbar (einschli
 | `sw.js` | Service Worker: Offline-Speicher und Updates |
 | `manifest.json` | Name, Farben, Symbole und Verknüpfungen der installierten App |
 | `icons/` | App-Symbole (Favicon, 192/512 px, Android „maskable“, iPhone-Homescreen) |
+| `icons/varianten/` | wählbare App-Symbole (Lichtring, Monogramm, Hell, Koralle, Schwarz-Weiß) je mit Favicon, iPhone-, 192/512- und „maskable“-Symbol; dazu `manifest-<name>.json` im Hauptordner |
 | `start/` | Startbildschirm: `start.js`, `start.css` und Vorschaubilder der Bereiche (`shots/`, hell und dunkel) |
 | `vendor/` | lokal eingebundene Bibliotheken und Schriften inkl. Lizenzen (PDF.js, pdf-lib, Tesseract.js, SheetJS, Mammoth, JSZip, Mediabunny, three.js, Inter, Space Grotesk) |
 | `.nojekyll` | sorgt dafür, dass GitHub Pages alle Dateien unverändert ausliefert |
@@ -102,7 +103,7 @@ A4 mit einstellbarem weißem Rand oder Vollbild wählen, als durchsuchbare PDF s
 Warteschlange bleiben auf dem Gerät gespeichert, bis sie geleert wird – auch nach einem Neustart.
 
 **Einstellungen (Zahnrad oben rechts):** Erscheinungsbild (automatisch wie das Gerät, hell oder dunkel),
-Schriftgröße (wie auf dem Gerät oder in vier Stufen), Begrüßung mit Bereichsauswahl an/aus, Startbereich beim Öffnen, Standardwerte (Fotos A4/Vollbild
+Schriftgröße (wie auf dem Gerät oder in vier Stufen), App-Symbol (Original und fünf Varianten), Begrüßung mit Bereichsauswahl an/aus, Startbereich beim Öffnen, Standardwerte (Fotos A4/Vollbild
 und Randbreite, Dateien zusammenfügen, Texterkennung beim Scannen, Schrift und Seitenzahlen für Markdown-PDFs),
 Markdown-Entwurf löschen und alles zurücksetzen. Gespeichert wird nur auf dem Gerät.
 
@@ -122,3 +123,13 @@ Text) werden auf dem Gerät zwischengespeichert und nach Schließen, Neustart od
 
 **Info & Rechtliches** (Links unten auf jeder Seite und in den Einstellungen): Version, Offline-Status,
 App installieren, nach Updates suchen, Impressum, Datenschutzerklärung, Hilfe und Open-Source-Lizenzen.
+
+## App-Symbol wählen
+
+Unter Einstellungen → App-Symbol stehen das Original und fünf Varianten zur Wahl. Die Wahl gilt sofort in der App
+(Logo, Favicon) und tauscht `apple-touch-icon` und Manifest aus. Auf den Home-Bildschirm kommt ein anderes Symbol nur
+beim (erneuten) Hinzufügen: iOS und Android lassen Web-Apps ihr installiertes Symbol nicht selbst ändern. Aus der
+installierten App heraus kopiert man dafür einen Link `index.html?icon=<name>`, entfernt die App und fügt den Link im
+Browser neu hinzu. Die Varianten-Manifeste tragen dieselbe `id` und starten mit `?icon=<name>`, damit die neu
+installierte App ihr Symbol kennt. In einer späteren Store-Version (z. B. mit Capacitor) ließe sich das über
+„alternative App-Symbole“ direkt umschalten.

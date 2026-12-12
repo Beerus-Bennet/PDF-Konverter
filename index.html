@@ -704,6 +704,15 @@
   .fmt.fmt-wide{ grid-column: 1 / -1; flex-direction:row; align-items:baseline; gap:8px; }
 
   /* ---------- Einstellungen ---------- */
+  .icon-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+  .icon-grid button{ display:grid; justify-items:center; gap:6px; padding:12px 4px 10px; border-radius:14px; border:1.5px solid var(--border); background: var(--surface); color: var(--text-2); font: inherit; font-size:calc(12.5px * var(--fs)); cursor:pointer; }
+  .icon-grid button img{ width:60px; height:60px; border-radius:14px; box-shadow:0 4px 12px rgba(15,23,42,.18); }
+  .icon-grid button[aria-checked="true"]{ border-color: var(--primary); color: var(--text); font-weight:600; box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+  .icon-howto{ margin-top:14px; padding:12px 14px; border-radius:12px; background: var(--seg-bg); font-size:calc(13.5px * var(--fs)); color: var(--text-2); line-height:1.5; }
+  .icon-howto p{ margin:0; }
+  .icon-howto ol{ margin:8px 0 0; padding-left:20px; }
+  .icon-howto ol:empty{ display:none; }
+  .icon-howto .btn{ margin-top:12px; }
   .set-group{ font-size:calc(12px * var(--fs)); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color: var(--text-3); margin:22px 4px 8px; }
   .set-group:first-child{ margin-top:4px; }
   .card .hint{ margin-left:0; margin-right:0; }
@@ -765,6 +774,37 @@
     if (st.intro !== false && !/[?&]tab=/.test(location.search) && location.hash !== '#info') document.documentElement.classList.add('intro-open');
   } catch (e) { /* ohne Begrüßung */ }
 })();
+/* App-Symbol: gewählte Variante (Einstellungen) oder ?icon=… – den Link nutzt man, um das Symbol auf den Home-Bildschirm
+   zu übernehmen. Safari und Chrome lesen Symbol und Manifest erst beim Hinzufügen, deshalb hier vorab austauschen. */
+window.AppIcon = (function(){
+  var IDS = ['original', 'lichtring', 'monogramm', 'hell', 'koralle', 'schwarzweiss'];
+  function file(id, name){ return id && id !== 'original' ? './icons/varianten/' + id + '/' + name : './icons/' + name; }
+  function apply(id){
+    if (IDS.indexOf(id) < 0) id = 'original';
+    var r = document.documentElement;
+    r.setAttribute('data-app-icon', id);
+    function set(sel, href){ var l = document.querySelector(sel); if (l) l.setAttribute('href', href); }
+    set('link[rel="icon"][type="image/svg+xml"]', file(id, 'favicon.svg'));
+    set('link[rel="icon"][type="image/png"]', file(id, 'favicon-32.png'));
+    set('link[rel="apple-touch-icon"]', file(id, 'apple-touch-icon.png'));
+    set('link[rel="manifest"]', id === 'original' ? './manifest.json' : './manifest-' + id + '.json');
+    var imgs = document.querySelectorAll('img[data-app-icon]');
+    for (var i = 0; i < imgs.length; i++) imgs[i].src = file(id, imgs[i].getAttribute('data-app-icon'));
+    return id;
+  }
+  function current(){ return document.documentElement.getAttribute('data-app-icon') || 'original'; }
+  try {
+    var k = 'pdfconvert:einstellungen', s = {};
+    try { s = JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { s = {}; }
+    var q = /[?&]icon=([a-z]+)/.exec(location.search), id = s.icon;
+    if (q && IDS.indexOf(q[1]) >= 0) {
+      id = q[1];
+      if (s.icon !== id) { s.icon = id; try { localStorage.setItem(k, JSON.stringify(s)); } catch (e) { /* egal */ } }
+    }
+    apply(id);
+  } catch (e) { /* Standard-Symbol */ }
+  return { IDS: IDS, file: file, apply: apply, current: current };
+})();
 </script>
 <link rel="stylesheet" href="./start/start.css">
 </head>
@@ -775,7 +815,7 @@
 
   <header class="appbar">
     <div class="brand">
-      <button type="button" class="brand-home" id="brand-home" aria-label="Alle Bereiche zeigen" title="Alle Bereiche"><img class="brand-logo" src="./icons/favicon.svg" alt="" width="30" height="30"></button>
+      <button type="button" class="brand-home" id="brand-home" aria-label="Alle Bereiche zeigen" title="Alle Bereiche"><img class="brand-logo" src="./icons/favicon.svg" data-app-icon="favicon.svg" alt="" width="30" height="30"></button>
       <h1 class="wordmark">Uni-Kon<span class="tld">.net</span></h1>
       <div class="hdr-actions">
         <span class="net-chip" id="net-chip" hidden>Offline</span>
@@ -1409,6 +1449,24 @@
         </div>
       </div>
 
+      <p class="set-group">App-Symbol</p>
+      <div class="card">
+        <p class="card-title">Symbol auf dem Home-Bildschirm</p>
+        <div class="icon-grid" id="set-icon" role="radiogroup" aria-label="App-Symbol">
+          <button type="button" role="radio" data-icon="original" aria-checked="false"><img src="./icons/icon-192.png" alt="" width="60" height="60" loading="lazy"><span>Original</span></button>
+          <button type="button" role="radio" data-icon="lichtring" aria-checked="false"><img src="./icons/varianten/lichtring/icon-192.png" alt="" width="60" height="60" loading="lazy"><span>Lichtring</span></button>
+          <button type="button" role="radio" data-icon="monogramm" aria-checked="false"><img src="./icons/varianten/monogramm/icon-192.png" alt="" width="60" height="60" loading="lazy"><span>Monogramm</span></button>
+          <button type="button" role="radio" data-icon="hell" aria-checked="false"><img src="./icons/varianten/hell/icon-192.png" alt="" width="60" height="60" loading="lazy"><span>Hell</span></button>
+          <button type="button" role="radio" data-icon="koralle" aria-checked="false"><img src="./icons/varianten/koralle/icon-192.png" alt="" width="60" height="60" loading="lazy"><span>Koralle</span></button>
+          <button type="button" role="radio" data-icon="schwarzweiss" aria-checked="false"><img src="./icons/varianten/schwarzweiss/icon-192.png" alt="" width="60" height="60" loading="lazy"><span>Schwarz-Weiß</span></button>
+        </div>
+        <div class="icon-howto" id="icon-howto">
+          <p id="icon-howto-text"></p>
+          <ol id="icon-howto-steps"></ol>
+          <button type="button" class="btn secondary" id="icon-copy">Link mit diesem Symbol kopieren</button>
+        </div>
+      </div>
+
       <p class="set-group">Beim Öffnen</p>
       <div class="card">
         <div class="set-row">
@@ -1629,7 +1687,7 @@
 /* ============================================================
    APP-RAHMEN: Version, Hinweise, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '2.7.2';           // gleicher Wert wie in sw.js
+const APP_VERSION = '2.7.3';           // gleicher Wert wie in sw.js
 const CONFIG = window.PDFCONVERT_CONFIG || {};
 document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
 
@@ -1690,7 +1748,7 @@ const Vault = (() => {
 /* ---------- Einstellungen (werden nur auf diesem Gerät gespeichert) ---------- */
 const SETTINGS_KEY = 'pdfconvert:einstellungen';
 const SETTINGS_DEFAULT = {
-  theme: 'system', fontAuto: true, fontScale: 1, start: 'convert', intro: true,
+  theme: 'system', fontAuto: true, fontScale: 1, start: 'convert', intro: true, icon: 'original',
   photoMode: 'a4', photoMargin: 8, merge: true, scanOcr: true, mdFamily: 'sans', mdPageNumbers: true
 };
 const Settings = (() => {
@@ -1991,6 +2049,41 @@ const settingsEl = document.getElementById('settings');
   document.querySelectorAll('#set-font button').forEach(b => b.addEventListener('click', () => Settings.set('fontScale', +b.dataset.v)));
   $('set-start').addEventListener('change', e => Settings.set('start', e.target.value));
   $('set-intro').addEventListener('change', e => Settings.set('intro', e.target.checked));
+
+  /* App-Symbol: sofort in der App, auf dem Home-Bildschirm erst nach dem (neuen) Hinzufügen */
+  const iconGrid = $('set-icon');
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isApple = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const iconLink = id => new URL('./index.html' + (id === 'original' ? '?icon=original' : '?icon=' + id), location.href).href;
+  function showIcon(id){
+    iconGrid.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.icon === id ? 'true' : 'false'));
+    const name = iconGrid.querySelector(`[data-icon="${id}"] span`).textContent;
+    const add = isApple ? 'in Safari öffnen, auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen' : 'in Chrome öffnen und im Menü „App installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen';
+    if (standalone()) {
+      $('icon-howto-text').textContent = `„${name}“ ist ausgewählt und in der App schon zu sehen. Auf dem Home-Bildschirm darf eine Web-App ihr Symbol nicht selbst austauschen – so übernimmst du es:`;
+      $('icon-howto-steps').innerHTML = [
+        'Unten den Link kopieren.',
+        'Uni-Kon auf dem Home-Bildschirm lange drücken und entfernen. Achtung: Dabei kann das Gerät auch gespeicherte Entwürfe und Einstellungen der App löschen – Wichtiges vorher speichern.',
+        `Den Link ${add}.`
+      ].map(t => `<li>${t}</li>`).join('');
+      $('icon-copy').hidden = false;
+    } else {
+      $('icon-howto-text').textContent = `„${name}“ ist ausgewählt. Wenn du Uni-Kon jetzt zum Home-Bildschirm hinzufügst, erscheint dieses Symbol. Ist die App dort schon, entferne sie vorher.`;
+      $('icon-howto-steps').innerHTML = `<li>${isApple ? 'In Safari auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.' : 'Im Browser-Menü „App installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen.'}</li>`;
+      $('icon-copy').hidden = true;
+    }
+  }
+  iconGrid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const id = window.AppIcon ? AppIcon.apply(b.dataset.icon) : b.dataset.icon;
+    Settings.set('icon', id);
+    showIcon(id);
+  }));
+  $('icon-copy').addEventListener('click', async () => {
+    const url = iconLink(window.AppIcon ? AppIcon.current() : 'original');
+    try { await navigator.clipboard.writeText(url); toast('Link kopiert – jetzt im Browser einfügen.'); }
+    catch (e) { prompt('Diesen Link im Browser öffnen:', url); }
+  });
+  showIcon(window.AppIcon ? AppIcon.current() : 'original');
   $('set-merge').addEventListener('change', e => Settings.set('merge', e.target.checked));
   $('set-scanocr').addEventListener('change', e => Settings.set('scanOcr', e.target.checked));
   document.querySelectorAll('#set-mdfamily button').forEach(b => b.addEventListener('click', () => Settings.set('mdFamily', b.dataset.v)));
@@ -7738,6 +7831,7 @@ async function convertMedia(file, fmtKey, opts, onProgress, setCancel, known){
 
 /* Logo und Name in der Kopfleiste: zurück zur Bereichsauswahl */
 (() => {
+  if (window.AppIcon) AppIcon.apply(AppIcon.current());   // Logo = gewähltes App-Symbol
   const open = () => { if (window.UniKonIntro) window.UniKonIntro.show({ splash: false }); };
   document.getElementById('brand-home').addEventListener('click', open);
   document.querySelector('.brand .wordmark').addEventListener('click', open);
