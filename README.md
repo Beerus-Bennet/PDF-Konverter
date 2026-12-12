@@ -56,6 +56,11 @@ sonst werden die großen Bibliotheken nicht bei jedem Update neu geladen.
 
 ## Funktionen
 
+**Fertige Dateien:** Am Computer werden Ergebnisse direkt heruntergeladen. Auf Handy und Tablet erscheint ein
+„Fertig“-Blatt mit „Teilen oder sichern“: Das öffnet das Teilen-Menü des Geräts (Web Share API) mit der Datei selbst –
+richtiger Dateiname, „In Dateien sichern“, „Bild sichern“, Nachrichten, WhatsApp usw., ohne blob:-Link auf die Webseite.
+Mehrere Bilder aus einer PDF werden dort einzeln geteilt (statt ZIP), damit sie direkt in die Fotos gesichert werden können.
+
 **Startbildschirm:** „Willkommen“ in einem Lichtring aus Partikeln (three.js/WebGL). Nach dem Wischen kippt der Ring
 zur Bühne, über der die fünf Bereiche als Bildschirmseiten schweben; Antippen oder „Öffnen“ vergrößert die Seite und
 wechselt in den Bereich. Am Laptop links Text und Bereichsliste, rechts das Karussell (Klick, Pfeiltasten, Mausrad).
